@@ -46,7 +46,6 @@ const useStyles = makeStyles(theme => ({
         }
     },
     sensorWrapper: {
-        perspective: '1500px',
         height: '100%',
         width: '100%',
         minHeight: '550px',
@@ -58,11 +57,6 @@ const useStyles = makeStyles(theme => ({
         width: '100%',
         height: '100%',
         boxShadow: '0 10px 30px rgba(0, 21, 41, 0.08)',
-        transformStyle: 'preserve-3d',
-        backfaceVisibility: 'hidden',
-        willChange: 'transform, box-shadow',
-        pointerEvents: 'none', 
-        transition: 'box-shadow 0.3s ease', 
     },
     image: {
         width: '100%',
@@ -78,14 +72,14 @@ const useStyles = makeStyles(theme => ({
         backgroundColor: '#001529',
         color: '#ffffff',
         marginTop: theme.spacing(2),
-        transition: 'transform 0.2s ease, background-color 0.2s ease',
-        '&:hover': {
-            backgroundColor: '#002a52',
-            transform: 'scale(1.02)',
+        transition: 'transform var(--site-hover-motion), background-color var(--site-hover-motion), box-shadow var(--site-hover-motion)',
+        '@media (hover: hover) and (pointer: fine)': {
+            '&:hover': {
+                backgroundColor: '#002a52',
+                transform: 'translateY(var(--site-hover-shift))',
+                boxShadow: 'var(--site-hover-shadow)',
+            },
         },
-        '&:active': {
-            transform: 'scale(0.98)',
-        }
     },
     privacyLink: {
         fontWeight: 600,
@@ -113,7 +107,7 @@ const useStyles = makeStyles(theme => ({
     },
     customCheckbox: {
         width: 22, height: 22, border: '2px solid #8c8c8c', borderRadius: '6px', backgroundColor: '#fff',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'border-color var(--site-hover-motion), background-color var(--site-hover-motion)',
     },
     customCheckboxError: { borderColor: '#f44336 !important', backgroundColor: 'rgba(244, 67, 54, 0.05)' },
     customCheckboxChecked: { backgroundColor: '#001529', borderColor: '#001529', animation: '$checkboxPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)' },
@@ -158,9 +152,11 @@ const useStyles = makeStyles(theme => ({
         padding: '8px 24px',
         color: '#595959',
         borderColor: '#d9d9d9',
+        transition: 'background-color var(--site-hover-motion), border-color var(--site-hover-motion)',
         '&:hover': {
-            backgroundColor: 'rgba(0, 0, 0, 0.04)',
-        }
+            borderColor: 'var(--site-hover-line)',
+            backgroundColor: 'var(--site-hover-tint)',
+        },
     }
 }));
 
@@ -168,6 +164,8 @@ export default function ContactPage(props) {
     const classes = useStyles();
     const alertHook = useAlert();
     const [checked, setChecked] = useState(false);
+    const [sending, setSending] = useState(false);
+    const sendingRef = useRef(false);
     const [ready, setReady] = useState(false);
     
     // State to control the Privacy Pop-up
@@ -179,9 +177,6 @@ export default function ContactPage(props) {
 
     const [shakeTriggers, setShakeTriggers] = useState(false);
     
-    const wrapperRef = useRef(null);
-    const cardRef = useRef(null);
-
     useEffect(() => {
         const timer = setTimeout(() => setReady(true), 100);
         return () => clearTimeout(timer);
@@ -196,15 +191,18 @@ export default function ContactPage(props) {
         ...props.content,
     };
 
-    const onSubmit = e => {
-        e.preventDefault(); 
-        const form = e.target;
-        
+    const onSubmit = async event => {
+        event.preventDefault();
+        if (sendingRef.current) return;
+        const form = event.currentTarget;
+        const fields = form.elements;
+        const email = fields.email.value.trim();
+
         const newErrors = {
-            firstName: !form.firstName.value.trim(),
-            lastName: !form.lastName.value.trim(),
-            email: !form.email.value.trim(),
-            message: !form.message.value.trim(),
+            firstName: !fields.firstName.value.trim(),
+            lastName: !fields.lastName.value.trim(),
+            email: !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+            message: !fields.message.value.trim(),
             terms: !checked
         };
 
@@ -215,53 +213,46 @@ export default function ContactPage(props) {
         if (hasErrors) {
             setShakeTriggers(false);
             setTimeout(() => setShakeTriggers(true), 10);
-            alertHook.switchToFailure('Please fill in all highlighted required fields.');
+            alertHook.switchToFailure(email && newErrors.email
+                ? 'Please enter a valid email address.'
+                : 'Please fill in all highlighted required fields.');
             
             const firstErrorField = Object.keys(newErrors).find(key => newErrors[key]);
             if (firstErrorField) {
-                const fieldElement = document.getElementsByName(firstErrorField)[0];
+                const fieldElement = form.querySelector('[name="' + firstErrorField + '"]');
                 if (fieldElement) {
-                    fieldElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    fieldElement.focus({ preventScroll: true });
+                    fieldElement.focus();
                 }
             }
             return; 
         }
 
-        emailjs.sendForm('service_4knc8gc', 'template_oo5l20m', form, 'rQKaZXm2IjTZ9CKn3')
-            .then(() => alertHook.switchToSuccess('Email sent successfully.'))
-            .catch(() => alertHook.switchToFailure('Failed to send email.'));
-            
-        form.reset();
-        setChecked(false);
+        sendingRef.current = true;
+        setSending(true);
+        alertHook.switchToIdle('');
+        try {
+            await emailjs.sendForm('service_4knc8gc', 'template_oo5l20m', form, 'rQKaZXm2IjTZ9CKn3');
+            if (document.body.contains(form)) {
+                form.reset();
+                setChecked(false);
+                alertHook.switchToSuccess('Email sent successfully.');
+            }
+        } catch (error) {
+            if (document.body.contains(form)) {
+                alertHook.switchToFailure('Failed to send email.');
+            }
+        } finally {
+            sendingRef.current = false;
+            if (document.body.contains(form)) {
+                setSending(false);
+            }
+        }
     };
 
     const handleInputChange = (fieldName) => {
         if (errors[fieldName]) {
-            setErrors({ ...errors, [fieldName]: false });
+            setErrors(current => ({ ...current, [fieldName]: false }));
         }
-    };
-
-    const handleMouseEnter = () => {
-        if (!cardRef.current) return;
-        cardRef.current.style.transition = 'transform 0.1s ease-out, box-shadow 0.3s ease';
-        cardRef.current.style.boxShadow = '0 25px 50px rgba(0, 21, 41, 0.2)';
-    };
-
-    const handleMouseMove = (e) => {
-        if (!wrapperRef.current || !cardRef.current) return;
-        const rect = wrapperRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const y = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-
-        cardRef.current.style.transform = `rotateX(${y * -6}deg) rotateY(${x * 6}deg) scale3d(0.99, 0.99, 0.99)`;
-    };
-
-    const handleMouseLeave = () => {
-        if (!cardRef.current) return;
-        cardRef.current.style.transition = 'transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease';
-        cardRef.current.style.transform = 'rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-        cardRef.current.style.boxShadow = '0 10px 30px rgba(0, 21, 41, 0.08)';
     };
 
     return (
@@ -284,28 +275,28 @@ export default function ContactPage(props) {
                         {/* LEFT SIDE: Form */}
                         <Grid item xs={12} md={6}>
                             <div className={classes.formContainer}>
-                                <form onSubmit={onSubmit} noValidate>
+                                <form onSubmit={onSubmit} noValidate aria-busy={sending}>
                                     <Grid container spacing={3}>
                                         <Grid item xs={12} sm={6}>
-                                            <TextField variant="outlined" fullWidth name="firstName" label="First Name *" error={errors.firstName} className={(errors.firstName && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('firstName')} />
+                                            <TextField variant="outlined" fullWidth name="firstName" label="First Name *" disabled={sending} error={errors.firstName} className={(errors.firstName && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('firstName')} />
                                         </Grid>
                                         <Grid item xs={12} sm={6}>
-                                            <TextField variant="outlined" fullWidth name="lastName" label="Last Name *" error={errors.lastName} className={(errors.lastName && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('lastName')} />
+                                            <TextField variant="outlined" fullWidth name="lastName" label="Last Name *" disabled={sending} error={errors.lastName} className={(errors.lastName && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('lastName')} />
                                         </Grid>
                                         <Grid item xs={12}>
-                                            <TextField variant="outlined" fullWidth name="email" label="Email Address *" error={errors.email} className={(errors.email && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('email')} />
+                                            <TextField variant="outlined" fullWidth type="email" name="email" label="Email Address *" disabled={sending} error={errors.email} className={(errors.email && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('email')} />
                                         </Grid>
                                         <Grid item xs={12}>
-                                            <TextField variant="outlined" fullWidth name="company" label="Company" />
+                                            <TextField variant="outlined" fullWidth name="company" label="Company" disabled={sending} />
                                         </Grid>
                                         <Grid item xs={12}>
-                                            <TextField variant="outlined" multiline rows={5} fullWidth name="message" label="Message *" error={errors.message} className={(errors.message && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('message')} />
+                                            <TextField variant="outlined" multiline minRows={5} fullWidth name="message" label="Message *" disabled={sending} error={errors.message} className={(errors.message && shakeTriggers) ? classes.errorShake : ''} onChange={() => handleInputChange('message')} />
                                         </Grid>
                                         <Grid item xs={12} className={(errors.terms && shakeTriggers) ? classes.errorShake : ''}>
                                             <FormControlLabel
                                                 control={
                                                     <Checkbox 
-                                                        checked={checked} name="terms"
+                                                        checked={checked} name="terms" disabled={sending}
                                                         onChange={(e) => { setChecked(e.target.checked); handleInputChange('terms'); }} 
                                                         className={classes.customCheckboxRoot} disableRipple
                                                         icon={<div className={`${classes.customCheckbox} ${errors.terms ? classes.customCheckboxError : ''}`} />}
@@ -319,22 +310,25 @@ export default function ContactPage(props) {
                                                 label={
                                                     <Typography variant="body2" style={{ color: errors.terms ? '#f44336' : '#595959', transition: 'color 0.3s ease' }}>
                                                         {content['terms']} 
-                                                        {/* Replaced standard Link with an onClick span to open the modal */}
-                                                        <span 
-                                                            onClick={() => setPrivacyOpen(true)}
+                                                        <a
+                                                            href="#/privacy"
+                                                            onClick={event => {
+                                                                event.preventDefault();
+                                                                setPrivacyOpen(true);
+                                                            }}
                                                             className={classes.privacyLink}
                                                             style={{ color: errors.terms ? '#f44336' : '#001529' }}
                                                         >
                                                             privacy policy
-                                                        </span>.
+                                                        </a>.
                                                     </Typography>
                                                 }
                                             />
                                         </Grid>
                                     </Grid>
                                     <Box mt={1}>
-                                        <Button type="submit" variant="contained" disableElevation className={classes.submitButton} fullWidth>
-                                            {content['primary-action']}
+                                        <Button type="submit" variant="contained" disableElevation className={classes.submitButton} fullWidth disabled={sending}>
+                                            {sending ? 'Sending…' : content['primary-action']}
                                         </Button>
                                     </Box>
                                 </form>
@@ -346,9 +340,9 @@ export default function ContactPage(props) {
 
                         {/* RIGHT SIDE: Sensor Wrapper & Visual Card */}
                         <Grid item xs={12} md={6}>
-                            <div ref={wrapperRef} className={classes.sensorWrapper} onMouseEnter={handleMouseEnter} onMouseMove={handleMouseMove} onMouseLeave={handleMouseLeave}>
-                                <div ref={cardRef} className={classes.interactiveImageCard}>
-                                    <img className={classes.image} src={content['image']} alt="Contact Us" />
+                            <div className={classes.sensorWrapper}>
+                                <div className={classes.interactiveImageCard + ' site-hover-card'}>
+                                    <img className={classes.image + ' site-hover-media'} src={content['image']} alt="Contact Us" />
                                 </div>
                             </div>
                         </Grid>
@@ -358,6 +352,7 @@ export default function ContactPage(props) {
                 {/* --- PRIVACY POLICY ANIMATED POP-UP --- */}
                 <Dialog
                     open={privacyOpen}
+                    aria-labelledby="contact-privacy-title"
                     TransitionComponent={Transition}
                     keepMounted
                     onClose={() => setPrivacyOpen(false)}
@@ -366,7 +361,7 @@ export default function ContactPage(props) {
                     scroll="paper"
                 >
                     <DialogTitle disableTypography>
-                        <Typography className={classes.dialogTitle}>Privacy Notice</Typography>
+                        <Typography id="contact-privacy-title" className={classes.dialogTitle}>Privacy Notice</Typography>
                     </DialogTitle>
                     <DialogContent dividers>
                         <Typography className={classes.dialogText} paragraph>

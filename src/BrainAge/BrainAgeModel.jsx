@@ -1,157 +1,54 @@
 import './brainAge.css';
 
-import {
-    FormControl,
-    FormControlLabel,
-    RadioGroup,
-    Switch,
-    Box,
-    InputLabel,
-    Select,
-    MenuItem,
-} from '@material-ui/core';
-import Grid from '@material-ui/core/Grid';
-import React from 'react';
-import Iframe from 'react-iframe';
-import { Link } from 'react-router-dom';
+import MenuItem from '@material-ui/core/MenuItem';
+import React, { useState } from 'react';
+import { NavLink } from 'react-router-dom';
 
 import Header from '../Home/Header';
+import ToolCalculator from '../ToolCalculator';
+import ToolSelect from '../ToolSelect';
 
-export default function BrainAgeModelPage(props) {
-    // true = female
-    const [gender, setGender] = React.useState('');
-    const handleGenderChange = event => {
-        setGender(event.target.value);
-    };
+const calculatorHost = 'https://brainage.shinyapps.io';
 
-    function renderUrl() {
-        return 'https://brainage.shinyapps.io/' + gender + '/';
-    }
+export default function BrainAgeModelPage() {
+    const [gender, setGender] = useState('');
+    const calculatorUrl = gender ? calculatorHost + '/' + gender + '/' : '';
 
     return (
-        <div>
-            <style>
-                {`
-              .custom-nav {
-                position: relative;
-                margin: 50px auto 0;
-                width: 1200px;
-                height: 50px;
-                background: #fafafa !important;
-                border-radius: 8px !important;
-                box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.1) !important;
-              }
-    
-              .custom-nav a {
-                font-size: 14px !important;
-                color: black !important;
-                text-decoration: none !important;
-                line-height: 50px !important;
-                position: relative;
-                z-index: 1;
-                display: inline-block;
-                width: 400px !important;
-                text-align: center !important;
-              }
-    
-              .custom-nav a:link {
-                text-decoration: none !important;
-              }
-    
-              .custom-nav a:hover {
-                text-decoration: none !important;
-                color: black !important;
-              }
-    
-              .custom-nav .animation {
-                position: absolute;
-                height: 100% !important;
-                top: 0 !important;
-                z-index: 0;
-                background: #659bdf !important;
-                border-radius: 8px !important;
-                transition: all 0.5s ease 0s !important;
-              }
-    
-              .custom-nav .start-option1,
-              .custom-nav a:nth-child(1):hover ~ .animation {
-                width: 400px !important;
-                left: 0px !important;
-              }
-    
-              .custom-nav .start-option2,
-              .custom-nav a:nth-child(2):hover ~ .animation {
-                width: 400px !important;
-                left: 400px !important;
-              }
-    
-              .custom-nav .start-option3,
-              .custom-nav a:nth-child(3):hover ~ .animation {
-                width: 400px !important;
-                left: 800px !important;
-              }
-            `}
-            </style>
-            <sections>
-                <Header></Header>
-                <nav className="custom-nav">
-                    <Link to="/brainAge_developmental">
-                        <span>
-                            Generate Developmental Global-BrainAGE for your sample
-                        </span>
-                    </Link>
-                    <Link to="/brainAge_global">
-                        <span>Generate Global-BrainAGE for your sample</span>
-                    </Link>
-                    <Link to="/brainAge_network">
-                        <span>Generate Network-BrainAGE for your sample</span>
-                    </Link>
-                    <div className="animation start-option1"></div>
-                </nav>
-
-                <Grid
-                    container
-                    spacing={3}
-                    style={{ alignItems: 'center', marginTop: '0.2rem' }}
-                >
-                    <Grid item xs={12} md={1}></Grid>
-
-                    <Grid item xs={12} md={1} style={{ marginLeft: '30px' }}>
-                        <Box sx={{ minWidth: 120 }}>
-                            <FormControl fullWidth>
-                                <InputLabel id="MM-label">Select Sex</InputLabel>
-                                <Select
-                                    labelId="MM-label"
-                                    id="MM-select"
-                                    value={gender}
-                                    label="2-10"
-                                    onChange={handleGenderChange}
-                                >
-                                    <MenuItem value={'female'}>Female</MenuItem>
-                                    <MenuItem value={'male'}>Male</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </Box>
-                    </Grid>
-                    <Grid item xs={12} md={1}></Grid>
-                </Grid>
-
-                <Grid container spacing={3} style={{ alignItems: 'center' }}>
-                    <Grid item xs={12} md={1}></Grid>
-                    <Grid item xs={12} md={10}>
-                        <div style={{ alignItems: 'center' }}>
-                            {gender != '' && (
-                                <Iframe
-                                    url={renderUrl()}
-                                    width="100%"
-                                    height="1000px"
-                                ></Iframe>
-                            )}
-                        </div>
-                    </Grid>
-                    <Grid item xs={12} md={1}></Grid>
-                </Grid>
-            </sections>
+        <div className="tool-page">
+            <Header />
+            <nav className="custom-nav tool-navigation">
+                <NavLink exact to="/brainAge_developmental">
+                    <span>
+                        Generate Developmental Global-BrainAGE for your sample
+                    </span>
+                </NavLink>
+                <NavLink exact to="/brainAge_global">
+                    <span>Generate Global-BrainAGE for your sample</span>
+                </NavLink>
+                <NavLink exact to="/brainAge_network">
+                    <span>Generate Network-BrainAGE for your sample</span>
+                </NavLink>
+            </nav>
+            <main className="tool-workspace">
+                <div className="tool-panel tool-brainage-controls tool-reveal">
+                    <ToolSelect
+                        id="brainage-sex"
+                        label="Select Sex"
+                        value={gender}
+                        onChange={event => setGender(event.target.value)}
+                    >
+                        <MenuItem value="female">Female</MenuItem>
+                        <MenuItem value="male">Male</MenuItem>
+                    </ToolSelect>
+                </div>
+                <ToolCalculator
+                    title="Developmental Global BrainAGE calculator"
+                    url={calculatorUrl}
+                    preconnect={calculatorHost}
+                    emptyMessage={'Select a sex to open the calculator.'}
+                />
+            </main>
         </div>
     );
 }

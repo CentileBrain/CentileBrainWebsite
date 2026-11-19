@@ -1,48 +1,20 @@
-import './model.css';
-
-import Grid from '@material-ui/core/Grid';
-import { makeStyles } from '@material-ui/core/styles';
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
 
 import Header from '../Home/Header';
+import ModelNavigation from './ModelNavigation';
 import Model_2_html from './model_2_html';
-const useStyles = makeStyles(theme => ({}));
 
-export default function ModelPage2(props) {
-    const classes = useStyles();
-    //
+export default function ModelPage2() {
     return (
-        <sections>
-            <Header></Header>
-            <nav>
-                <Link to="/model2">
-                    <span>CentileBrain</span>
-                </Link>
-                <Link to="/model">
-                    <span>Generate Normative Deviation Values from Your Sample</span>
-                </Link>
-                <div className="animation start-centileModel"></div>
-            </nav>
-            <Grid container spacing={3}>
-                <Grid item xs={12} md={12}>
-                    <Grid
-                        container
-                        spacing={3}
-                        direction="row"
-                        justify="center"
-                        alignItems="center"
-                    >
-                        <Grid>
-                            <br />
-                            <h1 align="center">CentileBrain Model</h1>
-                            <br />
-                            <Model_2_html></Model_2_html>
-                        </Grid>
-                    </Grid>
-                </Grid>
-                <Grid item xs={12} md={2}></Grid>
-            </Grid>
-        </sections>
+        <div className="tool-page">
+            <Header />
+            <ModelNavigation />
+            <main className="tool-workspace">
+                <article className="tool-panel tool-document tool-reveal">
+                    <h1 className="tool-heading">CentileBrain Model</h1>
+                    <Model_2_html />
+                </article>
+            </main>
+        </div>
     );
 }

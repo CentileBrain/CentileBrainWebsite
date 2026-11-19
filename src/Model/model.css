@@ -39,14 +39,20 @@ nav .animation {
     transition: all 0.5s ease 0s;
 }
 
-nav .start-centileModel,
-a:nth-child(1):hover ~ .animation {
-    width: 425px;
-    left: 0;
+.model-navigation {
+    width: calc(100% - 32px);
+    max-width: 425px;
+    height: auto;
 }
 
-nav .start-ownData,
-a:nth-child(2):hover ~ .animation {
-    width: 425px;
-    left: 425px;
+.model-navigation a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 50px;
+    padding: 8px 12px;
+    line-height: 1.4;
+    border-radius: inherit;
 }

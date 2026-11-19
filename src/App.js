@@ -7,19 +7,46 @@ import Privacy from './Contact/PrivacyPage';
 import ExplorePage from './Explore/ExplorePage';
 import PublicationsPage from './Publications/PublicationsPage';
 import TeamPage from './Team/TeamPage';
-import TutorialPage from './Tutorial/TutorialPage';
-import TutorialPage2 from './Tutorial/tutorialPage2';
 import ExplorePage2 from './Explore/ExplorePage2';
 import ModelPage from './Model/ModelPage';
-import ModelPage2 from './Model/ModelPage2';
-import TutorialPage3 from './Tutorial/TutorialPage3';
 import Home from './Home';
 import BrainAgeModelPage from './BrainAge/BrainAgeModel';
 import BrainAgeModel2Page from './BrainAge/BrainAgeModel2';
 import BrainAgeModel3Page from './BrainAge/BrainAgeModel3';
-import TutorialPage4 from './Tutorial/TutorialPage4';
 import FaqPage from './Faq/FaqPage';
 import ScrollToTop from './ScrollToTop';
+import './tool-pages.css';
+import './site-interactions.css';
+
+function lazyReferencePage(load) {
+    return React.lazy(() => new Promise(resolve => {
+        load(page => resolve({ default: page.default || page }));
+    }));
+}
+
+const TutorialPage = lazyReferencePage(resolve => {
+    require.ensure([], require => resolve(require('./Tutorial/TutorialPage')), 'tutorial-volume');
+});
+const TutorialPage2 = lazyReferencePage(resolve => {
+    require.ensure([], require => resolve(require('./Tutorial/tutorialPage2')), 'tutorial-thickness');
+});
+const TutorialPage3 = lazyReferencePage(resolve => {
+    require.ensure([], require => resolve(require('./Tutorial/TutorialPage3')), 'tutorial-area');
+});
+const TutorialPage4 = lazyReferencePage(resolve => {
+    require.ensure([], require => resolve(require('./Tutorial/TutorialPage4')), 'tutorial-brainage');
+});
+const ModelPage2 = lazyReferencePage(resolve => {
+    require.ensure([], require => resolve(require('./Model/ModelPage2')), 'model-guide');
+});
+
+function ReferencePage({ page: Page }) {
+    return (
+        <React.Suspense fallback={<p className="tool-workspace" role="status">Opening page…</p>}>
+            <Page />
+        </React.Suspense>
+    );
+}
 
 function AnimatedRoutes() {
     const location = useLocation();
@@ -43,22 +70,22 @@ function AnimatedRoutes() {
                         <PublicationsPage />
                     </Route>
                     <Route path="/tutorial">
-                        <TutorialPage />
+                        <ReferencePage page={TutorialPage} />
                     </Route>
                     <Route path="/tutorial2">
-                        <TutorialPage2 />
+                        <ReferencePage page={TutorialPage2} />
                     </Route>
                     <Route path="/tutorial3">
-                        <TutorialPage3 />
+                        <ReferencePage page={TutorialPage3} />
                     </Route>
                     <Route path="/tutorial4">
-                        <TutorialPage4 />
+                        <ReferencePage page={TutorialPage4} />
                     </Route>
                     <Route path="/model">
                         <ModelPage />
                     </Route>
                     <Route path="/model2">
-                        <ModelPage2 />
+                        <ReferencePage page={ModelPage2} />
                     </Route>
                     <Route path="/team">
                         <TeamPage />

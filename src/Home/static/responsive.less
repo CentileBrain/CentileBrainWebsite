@@ -3,11 +3,15 @@
 .nav-phone-icon {
     display: none;
     position: absolute;
-    right: 30px;
-    top: 25px;
+    right: 16px;
+    top: 10px;
     z-index: 1;
-    width: 16px;
-    height: 22px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
     cursor: pointer;
 }
 
@@ -164,6 +168,8 @@
         background: #777;
         box-shadow: 0 6px 0 0 #777, 0 12px 0 0 #777;
         position: absolute;
+        top: 15px;
+        left: 14px;
     }
 
     .main {
@@ -191,27 +197,6 @@
         width: 100%;
         border-radius: 0;
         margin: 0;
-    }
-
-    #footer {
-        text-align: center;
-        .footer-wrap {
-            padding: 40px;
-        }
-        .footer-center {
-            text-align: center;
-        }
-        h2 {
-            margin-top: 16px;
-        }
-        .bottom-bar {
-            text-align: center;
-            .translate-button {
-                width: auto;
-                text-align: center;
-                margin-bottom: 16px;
-            }
-        }
     }
 
     .prev-next-nav {
@@ -289,17 +274,9 @@
     .page-content {
         width: 100%;
     }
-    #footer {
-        .footer-wrap {
-            padding: 0;
-        }
-    }
 }
 
 @media only screen and (max-width: @screen-xs) {
-    .page1 {
-        height: 2400px;
-    }
     .page2 {
         height: 628px;
     }

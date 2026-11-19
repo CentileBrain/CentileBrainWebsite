@@ -10,14 +10,7 @@ const useStyles = makeStyles({
         maxWidth: '1280px',
         margin: '0 auto',
     },
-    card: {
-        height: '100%',
-        transition: 'transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out',
-        '&:hover': {
-            transform: 'translateY(-5px)',
-            boxShadow: '0 10px 20px rgba(0,0,0,0.15)',
-        },
-    },
+    card: { height: '100%' },
     media: {
         height: 200,
         backgroundSize: 'contain',
@@ -33,7 +26,7 @@ const useStyles = makeStyles({
 const featureData = [
     { title: 'Explore Dataset', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/explore2.svg', link: '/explore' },
     { title: 'Generate Estimates', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1251018502%20Upload.svg', link: '/model' },
-    { title: 'CentileBrain Model', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1155106799_Model.svg', link: '/model2' },
+    { title: 'Generate Models', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1155106799_Model.svg', link: '/tutorial' },
     { title: 'Global BrainAGE', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/Global+BrainAGE.png', link: '/brainAge_global' },
     { title: 'Network BrainAGE', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/Network+BrainAGE.jpg', link: '/brainAge_network' },
     { title: 'eHarmonize', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/eharmonize.JPG', link: '/eHarmonize' },
@@ -50,22 +43,20 @@ export default function Features() {
             <Grid container spacing={4} alignItems="stretch">
                 {featureData.map((item, index) => (
                     <Grid item xs={12} sm={6} md={4} key={index}>
-                        <Link to={item.link} style={{ textDecoration: 'none' }}>
-                            <Card className={classes.card} elevation={2}>
-                                <CardActionArea>
-                                    <CardMedia
-                                        className={classes.media}
-                                        image={item.img}
-                                        title={item.title}
-                                    />
-                                    <CardContent>
-                                        <Typography gutterBottom variant="h6" component="h2" className={classes.title}>
-                                            {item.title}
-                                        </Typography>
-                                    </CardContent>
-                                </CardActionArea>
-                            </Card>
-                        </Link>
+                        <Card className={classes.card + ' site-hover-card'} elevation={2}>
+                            <CardActionArea component={Link} to={item.link} style={{ textDecoration: 'none' }}>
+                                <CardMedia
+                                    className={classes.media + ' site-hover-media'}
+                                    image={item.img}
+                                    title={item.title}
+                                />
+                                <CardContent>
+                                    <Typography gutterBottom variant="h6" component="h2" className={classes.title}>
+                                        {item.title}
+                                    </Typography>
+                                </CardContent>
+                            </CardActionArea>
+                        </Card>
                     </Grid>
                 ))}
             </Grid>

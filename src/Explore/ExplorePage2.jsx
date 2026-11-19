@@ -1,337 +1,257 @@
-/*eslint-disable */
 import './explore.css';
 
-import {
-    Box,
-    FormControl,
-    FormControlLabel,
-    FormGroup,
-    FormLabel,
-    InputLabel,
-    MenuItem,
-    Select,
-    Switch,
-} from '@material-ui/core';
-import Grid from '@material-ui/core/Grid';
-import { makeStyles } from '@material-ui/core/styles';
+import { FormControlLabel, MenuItem, Switch } from '@material-ui/core';
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 
 import Header from '../Home/Header';
+import ToolSelect from '../ToolSelect';
 import Graphs from './Graphs';
-const useStyles = makeStyles(theme => ({}));
 
-export default function ExplorePage2(props) {
-    const classes = useStyles();
-    const [gender, setGender] = React.useState('');
-    const handleChange = event => {
-        setGender(event.target.value);
-    };
-    const [morphometric, setMorphometric] = React.useState('');
-    const handleMorphometricChange = event => {
-        setMorphometric(event.target.value);
-    };
-    const [volumes, setVolumes] = React.useState('');
-    const handleVolumesChange = event => {
-        setVolumes(event.target.value);
-    };
-    const [thickness, setThickness] = React.useState('');
-    const handleThicknessChange = event => {
-        setThickness(event.target.value);
-    };
-    const [area, setArea] = React.useState('');
-    const handleAreaChange = event => {
-        setArea(event.target.value);
-    };
-    const [MFPCurve, setMFPCurve] = React.useState(false);
-    const handleCurveChange = event => {
-        setMFPCurve(!MFPCurve);
-    };
+export default function ExplorePage2() {
+    const [gender, setGender] = useState('');
+    const [morphometric, setMorphometric] = useState('');
+    const [volumes, setVolumes] = useState('');
+    const [thickness, setThickness] = useState('');
+    const [area, setArea] = useState('');
+    const [MFPCurve, setMFPCurve] = useState(false);
 
     return (
-        <sections>
-            <Header></Header>
-            <nav>
-                <Link to="/explore">
+        <div className="tool-page">
+            <Header />
+            <nav className="tool-navigation">
+                <NavLink exact to="/explore">
                     <span>CentileBrain Data Vault</span>
-                </Link>
-                <Link to="/explore2">
+                </NavLink>
+                <NavLink exact to="/explore2">
                     <span>Visualize Regional Age-Related Curves</span>
-                </Link>
-                <div className="animation start-b"></div>
+                </NavLink>
             </nav>
-            <br />
-            <br />
-            <Grid container spacing={3} alignItems={'center'}>
-                <Grid item xs={12} md={1}>
-                    {' '}
-                </Grid>
-                <Grid item xs={12} md={3}>
-                    <Box sx={{ minWidth: 120 }}>
-                        <FormControl fullWidth>
-                            <InputLabel id="gender-label">Select Sex</InputLabel>
-                            <Select
-                                labelId="gender-label"
-                                id="gender-select"
-                                value={gender}
-                                label="Gender"
-                                onChange={handleChange}
-                            >
-                                <MenuItem value={'female'}>Female</MenuItem>
-                                <MenuItem value={'male'}>Male</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-                </Grid>
-
-                <Grid item xs={12} md={3}>
-                    <Box sx={{ minWidth: 120 }}>
-                        <FormControl fullWidth>
-                            <InputLabel id="MM-label">
-                                Select Morphometric Measure
-                            </InputLabel>
-                            <Select
-                                labelId="MM-label"
-                                id="MM-select"
-                                value={morphometric}
-                                label="morphometric"
-                                onChange={handleMorphometricChange}
-                            >
-                                <MenuItem value={'volumes'}>
-                                    Regional Subcortical Volumes
-                                </MenuItem>
-                                <MenuItem value={'thickness'}>
-                                    Regional Cortical Thickness
-                                </MenuItem>
-                                <MenuItem value={'area'}>
-                                    Regional Cortical Area
-                                </MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-                </Grid>
-
-                <Grid item xs={12} md={3}>
-                    <Box sx={{ minWidth: 120 }} hidden={morphometric !== 'volumes'}>
-                        <FormControl fullWidth>
-                            <InputLabel id="volumes-label">
-                                Regional Subcortical Volumes
-                            </InputLabel>
-                            <Select
-                                labelId="volumes-label"
-                                id="volumes-select"
-                                value={volumes}
-                                label="volumes"
-                                onChange={handleVolumesChange}
-                            >
-                                <MenuItem value={'thalamus'}>Thalamus</MenuItem>
-                                <MenuItem value={'caudate'}>Caudate</MenuItem>
-                                <MenuItem value={'putamen'}>Putamen</MenuItem>
-                                <MenuItem value={'pallidum'}>Pallidum</MenuItem>
-                                <MenuItem value={'hippocampus'}>
-                                    Hippocampus
-                                </MenuItem>
-                                <MenuItem value={'amygdala'}>Amygdala</MenuItem>
-                                <MenuItem value={'nucleusaccumbens'}>
-                                    Nucleus Accumbens
-                                </MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-
-                    <Box
-                        sx={{ minWidth: 120 }}
-                        hidden={morphometric !== 'thickness'}
+            <main className="tool-workspace">
+                <div className="tool-panel tool-curve-controls tool-reveal">
+                    <ToolSelect
+                        id="gender-select"
+                        label="Select Sex"
+                        value={gender}
+                        onChange={event => setGender(event.target.value)}
                     >
-                        <FormControl fullWidth>
-                            <InputLabel id="thickness-label">
-                                Regional Cortical Thickness
-                            </InputLabel>
-                            <Select
-                                labelId="thickness-label"
-                                id="thickness-select"
-                                value={thickness}
-                                label="thickness"
-                                onChange={handleThicknessChange}
-                            >
-                                <MenuItem value={'1'}>
-                                    banks of the superior temporal sulcus
-                                </MenuItem>
-                                <MenuItem value={'2'}>
-                                    caudal anterior cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'3'}>
-                                    caudal middle frontal cortex
-                                </MenuItem>
-                                <MenuItem value={'4'}>cuneus</MenuItem>
-                                <MenuItem value={'5'}>entorhinal cortex</MenuItem>
-                                <MenuItem value={'6'}>fusiform</MenuItem>
-                                <MenuItem value={'7'}>
-                                    inferior parietal cortex
-                                </MenuItem>
-                                <MenuItem value={'8'}>
-                                    inferior temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'9'}>
-                                    isthmus cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'10'}>
-                                    lateral occipital cortex
-                                </MenuItem>
-                                <MenuItem value={'11'}>
-                                    lateral orbitofrontal cortex
-                                </MenuItem>
-                                <MenuItem value={'12'}>lingual cortex</MenuItem>
-                                <MenuItem value={'13'}>
-                                    medial orbitofrontal cortex
-                                </MenuItem>
-                                <MenuItem value={'14'}>
-                                    middle temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'15'}>
-                                    parahippocampal cortex
-                                </MenuItem>
-                                <MenuItem value={'16'}>paracentral cortex</MenuItem>
-                                <MenuItem value={'17'}>pars opercularis</MenuItem>
-                                <MenuItem value={'18'}>pars orbitalis</MenuItem>
-                                <MenuItem value={'19'}>pars triangularis</MenuItem>
-                                <MenuItem value={'20'}>
-                                    pericalcarine cortex
-                                </MenuItem>
-                                <MenuItem value={'21'}>postcentral cortex</MenuItem>
-                                <MenuItem value={'22'}>
-                                    posterior cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'23'}>precentral cortex</MenuItem>
-                                <MenuItem value={'24'}>precuneus</MenuItem>
-                                <MenuItem value={'25'}>
-                                    rostral anterior cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'26'}>
-                                    rostral middle frontal cortex
-                                </MenuItem>
-                                <MenuItem value={'27'}>
-                                    superior frontal cortex
-                                </MenuItem>
-                                <MenuItem value={'28'}>
-                                    superior parietal cortex
-                                </MenuItem>
-                                <MenuItem value={'29'}>
-                                    superior temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'30'}>
-                                    supramarginal cortex
-                                </MenuItem>
-                                <MenuItem value={'31'}>frontal pole</MenuItem>
-                                <MenuItem value={'32'}>temporal pole</MenuItem>
-                                <MenuItem value={'33'}>
-                                    transverse temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'34'}>insula</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-
-                    <Box sx={{ minWidth: 120 }} hidden={morphometric !== 'area'}>
-                        <FormControl fullWidth>
-                            <InputLabel id="volumes-label">
-                                Regional Cortical Area
-                            </InputLabel>
-                            <Select
-                                labelId="area-label"
-                                id="area-select"
-                                value={area}
-                                label="area"
-                                onChange={handleAreaChange}
-                            >
-                                <MenuItem value={'1'}>
-                                    banks of the superior temporal sulcus
-                                </MenuItem>
-                                <MenuItem value={'2'}>
-                                    caudal anterior cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'3'}>
-                                    caudal middle frontal cortex
-                                </MenuItem>
-                                <MenuItem value={'4'}>cuneus</MenuItem>
-                                <MenuItem value={'5'}>entorhinal cortex</MenuItem>
-                                <MenuItem value={'6'}>fusiform</MenuItem>
-                                <MenuItem value={'7'}>
-                                    inferior parietal cortex
-                                </MenuItem>
-                                <MenuItem value={'8'}>
-                                    inferior temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'9'}>
-                                    isthmus cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'10'}>
-                                    lateral occipital cortex
-                                </MenuItem>
-                                <MenuItem value={'11'}>
-                                    lateral orbitofrontal cortex
-                                </MenuItem>
-                                <MenuItem value={'12'}>lingual cortex</MenuItem>
-                                <MenuItem value={'13'}>
-                                    medial orbitofrontal cortex
-                                </MenuItem>
-                                <MenuItem value={'14'}>
-                                    middle temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'15'}>
-                                    parahippocampal cortex
-                                </MenuItem>
-                                <MenuItem value={'16'}>paracentral cortex</MenuItem>
-                                <MenuItem value={'17'}>pars opercularis</MenuItem>
-                                <MenuItem value={'18'}>pars orbitalis</MenuItem>
-                                <MenuItem value={'19'}>pars triangularis</MenuItem>
-                                <MenuItem value={'20'}>
-                                    pericalcarine cortex
-                                </MenuItem>
-                                <MenuItem value={'21'}>postcentral cortex</MenuItem>
-                                <MenuItem value={'22'}>
-                                    posterior cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'23'}>precentral cortex</MenuItem>
-                                <MenuItem value={'24'}>precuneus</MenuItem>
-                                <MenuItem value={'25'}>
-                                    rostral anterior cingulate cortex
-                                </MenuItem>
-                                <MenuItem value={'26'}>
-                                    rostral middle frontal cortex
-                                </MenuItem>
-                                <MenuItem value={'27'}>
-                                    superior frontal cortex
-                                </MenuItem>
-                                <MenuItem value={'28'}>
-                                    superior parietal cortex
-                                </MenuItem>
-                                <MenuItem value={'29'}>
-                                    superior temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'30'}>
-                                    supramarginal cortex
-                                </MenuItem>
-                                <MenuItem value={'31'}>frontal pole</MenuItem>
-                                <MenuItem value={'32'}>temporal pole</MenuItem>
-                                <MenuItem value={'33'}>
-                                    transverse temporal cortex
-                                </MenuItem>
-                                <MenuItem value={'34'}>insula</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-                </Grid>
-
-                <Grid item xs={12} md={1}>
-                    <FormControl component="fieldset" variant="standard">
-                        <FormLabel component="legend">Curves</FormLabel>
-                        <FormGroup>
+                        <MenuItem value={'female'}>Female</MenuItem>
+                        <MenuItem value={'male'}>Male</MenuItem>
+                    </ToolSelect>
+                    <ToolSelect
+                        id="MM-select"
+                        label="Select Morphometric Measure"
+                        value={morphometric}
+                        onChange={event => setMorphometric(event.target.value)}
+                    >
+                        <MenuItem value={'volumes'}>
+                            Regional Subcortical Volumes
+                        </MenuItem>
+                        <MenuItem value={'thickness'}>
+                            Regional Cortical Thickness
+                        </MenuItem>
+                        <MenuItem value={'area'}>
+                            Regional Cortical Area
+                        </MenuItem>
+                    </ToolSelect>
+                    {morphometric && (
+                        <div className="tool-region-filters">
+                            <div hidden={morphometric !== 'volumes'}>
+                                <ToolSelect
+                                    id="volumes-select"
+                                    label="Regional Subcortical Volumes"
+                                    value={volumes}
+                                    onChange={event => setVolumes(event.target.value)}
+                                >
+                                    <MenuItem value={'thalamus'}>Thalamus</MenuItem>
+                                    <MenuItem value={'caudate'}>Caudate</MenuItem>
+                                    <MenuItem value={'putamen'}>Putamen</MenuItem>
+                                    <MenuItem value={'pallidum'}>Pallidum</MenuItem>
+                                    <MenuItem value={'hippocampus'}>
+                                        Hippocampus
+                                    </MenuItem>
+                                    <MenuItem value={'amygdala'}>Amygdala</MenuItem>
+                                    <MenuItem value={'nucleusaccumbens'}>
+                                        Nucleus Accumbens
+                                    </MenuItem>
+                                </ToolSelect>
+                            </div>
+                            <div hidden={morphometric !== 'thickness'}>
+                                <ToolSelect
+                                    id="thickness-select"
+                                    label="Regional Cortical Thickness"
+                                    value={thickness}
+                                    onChange={event => setThickness(event.target.value)}
+                                >
+                                    <MenuItem value={'1'}>
+                                        banks of the superior temporal sulcus
+                                    </MenuItem>
+                                    <MenuItem value={'2'}>
+                                        caudal anterior cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'3'}>
+                                        caudal middle frontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'4'}>cuneus</MenuItem>
+                                    <MenuItem value={'5'}>entorhinal cortex</MenuItem>
+                                    <MenuItem value={'6'}>fusiform</MenuItem>
+                                    <MenuItem value={'7'}>
+                                        inferior parietal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'8'}>
+                                        inferior temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'9'}>
+                                        isthmus cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'10'}>
+                                        lateral occipital cortex
+                                    </MenuItem>
+                                    <MenuItem value={'11'}>
+                                        lateral orbitofrontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'12'}>lingual cortex</MenuItem>
+                                    <MenuItem value={'13'}>
+                                        medial orbitofrontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'14'}>
+                                        middle temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'15'}>
+                                        parahippocampal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'16'}>paracentral cortex</MenuItem>
+                                    <MenuItem value={'17'}>pars opercularis</MenuItem>
+                                    <MenuItem value={'18'}>pars orbitalis</MenuItem>
+                                    <MenuItem value={'19'}>pars triangularis</MenuItem>
+                                    <MenuItem value={'20'}>
+                                        pericalcarine cortex
+                                    </MenuItem>
+                                    <MenuItem value={'21'}>postcentral cortex</MenuItem>
+                                    <MenuItem value={'22'}>
+                                        posterior cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'23'}>precentral cortex</MenuItem>
+                                    <MenuItem value={'24'}>precuneus</MenuItem>
+                                    <MenuItem value={'25'}>
+                                        rostral anterior cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'26'}>
+                                        rostral middle frontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'27'}>
+                                        superior frontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'28'}>
+                                        superior parietal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'29'}>
+                                        superior temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'30'}>
+                                        supramarginal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'31'}>frontal pole</MenuItem>
+                                    <MenuItem value={'32'}>temporal pole</MenuItem>
+                                    <MenuItem value={'33'}>
+                                        transverse temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'34'}>insula</MenuItem>
+                                </ToolSelect>
+                            </div>
+                            <div hidden={morphometric !== 'area'}>
+                                <ToolSelect
+                                    id="area-select"
+                                    label="Regional Cortical Area"
+                                    value={area}
+                                    onChange={event => setArea(event.target.value)}
+                                >
+                                    <MenuItem value={'1'}>
+                                        banks of the superior temporal sulcus
+                                    </MenuItem>
+                                    <MenuItem value={'2'}>
+                                        caudal anterior cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'3'}>
+                                        caudal middle frontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'4'}>cuneus</MenuItem>
+                                    <MenuItem value={'5'}>entorhinal cortex</MenuItem>
+                                    <MenuItem value={'6'}>fusiform</MenuItem>
+                                    <MenuItem value={'7'}>
+                                        inferior parietal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'8'}>
+                                        inferior temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'9'}>
+                                        isthmus cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'10'}>
+                                        lateral occipital cortex
+                                    </MenuItem>
+                                    <MenuItem value={'11'}>
+                                        lateral orbitofrontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'12'}>lingual cortex</MenuItem>
+                                    <MenuItem value={'13'}>
+                                        medial orbitofrontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'14'}>
+                                        middle temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'15'}>
+                                        parahippocampal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'16'}>paracentral cortex</MenuItem>
+                                    <MenuItem value={'17'}>pars opercularis</MenuItem>
+                                    <MenuItem value={'18'}>pars orbitalis</MenuItem>
+                                    <MenuItem value={'19'}>pars triangularis</MenuItem>
+                                    <MenuItem value={'20'}>
+                                        pericalcarine cortex
+                                    </MenuItem>
+                                    <MenuItem value={'21'}>postcentral cortex</MenuItem>
+                                    <MenuItem value={'22'}>
+                                        posterior cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'23'}>precentral cortex</MenuItem>
+                                    <MenuItem value={'24'}>precuneus</MenuItem>
+                                    <MenuItem value={'25'}>
+                                        rostral anterior cingulate cortex
+                                    </MenuItem>
+                                    <MenuItem value={'26'}>
+                                        rostral middle frontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'27'}>
+                                        superior frontal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'28'}>
+                                        superior parietal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'29'}>
+                                        superior temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'30'}>
+                                        supramarginal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'31'}>frontal pole</MenuItem>
+                                    <MenuItem value={'32'}>temporal pole</MenuItem>
+                                    <MenuItem value={'33'}>
+                                        transverse temporal cortex
+                                    </MenuItem>
+                                    <MenuItem value={'34'}>insula</MenuItem>
+                                </ToolSelect>
+                            </div>
+                        </div>
+                    )}
+                    <fieldset className="tool-field tool-curve-options">
+                        <legend>Curves</legend>
+                        <div className="tool-switch-options">
                             <FormControlLabel
                                 control={
                                     <Switch
                                         checked={!MFPCurve}
-                                        onChange={handleCurveChange}
+                                        onChange={() => setMFPCurve(false)}
                                         color="primary"
                                         name="centile"
                                     />
@@ -342,33 +262,25 @@ export default function ExplorePage2(props) {
                                 control={
                                     <Switch
                                         checked={MFPCurve}
-                                        onChange={handleCurveChange}
+                                        onChange={() => setMFPCurve(true)}
                                         color="primary"
                                         name="mfp"
                                     />
                                 }
                                 label="MFP Regression"
                             />
-                        </FormGroup>
-                    </FormControl>
-                </Grid>
-
-                <Grid item xs={12} md={1} />
-            </Grid>
-
-            <Graphs
-                gender={gender}
-                value={volumes}
-                thickness={thickness}
-                area={area}
-                MFPCurve={MFPCurve}
-                morphometric={morphometric}
-                hidden={
-                    morphometric !== 'volumes' &&
-                    morphometric !== 'area' &&
-                    morphometric !== 'thickness'
-                }
-            ></Graphs>
-        </sections>
+                        </div>
+                    </fieldset>
+                </div>
+                <Graphs
+                    gender={gender}
+                    value={volumes}
+                    thickness={thickness}
+                    area={area}
+                    MFPCurve={MFPCurve}
+                    morphometric={morphometric}
+                />
+            </main>
+        </div>
     );
 }

@@ -1,220 +1,80 @@
-import './model.css';
-
-import {
-    ButtonGroup,
-    FormControl,
-    FormControlLabel,
-    RadioGroup,
-    Switch,
-} from '@material-ui/core';
-import Button from '@material-ui/core/Button';
-import Grid from '@material-ui/core/Grid';
-import { makeStyles } from '@material-ui/core/styles';
+import { Button, ButtonGroup, FormControlLabel, Switch } from '@material-ui/core';
 import React, { useState } from 'react';
-import Iframe from 'react-iframe';
-import { Link } from 'react-router-dom';
 
 import Header from '../Home/Header';
-const useStyles = makeStyles(theme => ({}));
+import ToolCalculator from '../ToolCalculator';
+import ModelNavigation from './ModelNavigation';
 
-export default function ModelPage(props) {
-    const classes = useStyles();
-    const [morphometric, setMorphometric] = React.useState('');
-    // true = female
-    const [gender, setGender] = React.useState(true);
-    const handleGenderChange = event => {
-        setGender(!gender);
-    };
+const measures = [
+    { id: 'volumes', label: 'Subcortical Volume', model: 'SV', host: 'centilebrain-app' },
+    { id: 'thickness', label: 'Cortical Thickness', model: 'CT', host: 'centilebrain-applications' },
+    { id: 'area', label: 'Surface Area', model: 'SA', host: 'centilebrain-app' },
+];
 
-    function renderUrl() {
-        if (morphometric === '' || morphometric === 'volumes') {
-            if (gender) {
-                return 'https://centilebrain-app.shinyapps.io/SV-FEMALE/';
-            } else {
-                // return "";
-                return 'https://centilebrain-app.shinyapps.io/SV-MALE/';
-            }
-        } else if (morphometric === 'thickness') {
-            if (gender) {
-                return 'https://centilebrain-applications.shinyapps.io/CT-FEMALE/';
-            } else {
-                return 'https://centilebrain-applications.shinyapps.io/CT-MALE/';
-            }
-        } else {
-            if (gender) {
-                return 'https://centilebrain-app.shinyapps.io/SA-FEMALE/';
-            } else {
-                return 'https://centilebrain-app.shinyapps.io/SA-MALE/';
-            }
-        }
-    }
+export default function ModelPage() {
+    const [measure, setMeasure] = useState(measures[0]);
+    const [female, setFemale] = useState(true);
+    const calculatorUrl = 'https://' + measure.host + '.shinyapps.io/' +
+        measure.model + '-' + (female ? 'FEMALE' : 'MALE') + '/';
 
     return (
-        <sections>
-            <Header></Header>
-            <nav>
-                <Link to="/model2">
-                    <span>CentileBrain</span>
-                </Link>
-                <Link to="/model">
-                    <span>Generate Normative Deviation Values from Your Sample</span>
-                </Link>
-                <div className="animation start-ownData"></div>
-            </nav>
+        <div className="tool-page">
+            <Header />
 
-            <Grid
-                container
-                spacing={3}
-                style={{ alignItems: 'center', marginTop: '2rem' }}
-            >
-                <Grid item xs={12} md={1}></Grid>
-                <Grid item xs={12} md={10}>
-                    <ButtonGroup
-                        variant="contained"
-                        aria-label="outlined button group"
-                        style={{ width: '100%' }}
-                    >
-                        {(morphometric === 'volumes' || morphometric === '') && (
-                            <Button
-                                style={{
-                                    width: '33.3333%',
-                                    backgroundColor: '#659bdf',
-                                    borderRadius: 5,
-                                }}
-                                onClick={() => {
-                                    setMorphometric('volumes');
-                                }}
-                            >
-                                Subcortical Volume
-                            </Button>
-                        )}
-                        {morphometric !== 'volumes' && morphometric !== '' && (
-                            <Button
-                                style={{
-                                    width: '33.3333%',
-                                    backgroundColor: '#fafafa',
-                                    borderRadius: 5,
-                                }}
-                                onClick={() => {
-                                    setMorphometric('volumes');
-                                }}
-                            >
-                                Subcortical Volume
-                            </Button>
-                        )}
-
-                        {morphometric === 'thickness' && (
-                            <Button
-                                style={{
-                                    width: '33.3333%',
-                                    backgroundColor: '#659bdf',
-                                    borderRadius: 5,
-                                }}
-                                onClick={() => {
-                                    setMorphometric('thickness');
-                                }}
-                            >
-                                Cortical Thickness
-                            </Button>
-                        )}
-                        {morphometric !== 'thickness' && (
-                            <Button
-                                style={{
-                                    width: '33.3333%',
-                                    backgroundColor: '#fafafa',
-                                    borderRadius: 5,
-                                }}
-                                onClick={() => {
-                                    setMorphometric('thickness');
-                                }}
-                            >
-                                Cortical Thickness
-                            </Button>
-                        )}
-
-                        {morphometric === 'area' && (
-                            <Button
-                                style={{
-                                    width: '33.3333%',
-                                    backgroundColor: '#659bdf',
-                                    borderRadius: 5,
-                                }}
-                                onClick={() => {
-                                    setMorphometric('area');
-                                }}
-                            >
-                                Surface Area
-                            </Button>
-                        )}
-                        {morphometric !== 'area' && (
-                            <Button
-                                style={{
-                                    width: '33.3333%',
-                                    backgroundColor: '#fafafa',
-                                    borderRadius: 5,
-                                }}
-                                onClick={() => {
-                                    setMorphometric('area');
-                                }}
-                            >
-                                Surface Area
-                            </Button>
-                        )}
-                    </ButtonGroup>
-                </Grid>
-                <Grid item xs={12} md={1}></Grid>
-            </Grid>
-
-            <Grid
-                container
-                spacing={3}
-                style={{ alignItems: 'center', marginTop: '0.2rem' }}
-            >
-                <Grid item xs={12} md={1}></Grid>
-                <Grid item xs={12} md={10}>
-                    <FormControl component="fieldset" variant="standard">
-                        <RadioGroup>
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={gender}
-                                        onChange={handleGenderChange}
-                                        color="primary"
-                                        name="female"
-                                    />
-                                }
-                                label="Female"
-                            />
-                            <FormControlLabel
-                                control={
-                                    <Switch
-                                        checked={!gender}
-                                        onChange={handleGenderChange}
-                                        color="primary"
-                                        name="male"
-                                    />
-                                }
-                                label="Male"
-                            />
-                        </RadioGroup>
-                    </FormControl>
-                </Grid>
-                <Grid item xs={12} md={1}></Grid>
-            </Grid>
-
-            <Grid container spacing={3} style={{ alignItems: 'center' }}>
-                <Grid item xs={12} md={1}></Grid>
-                <Grid item xs={12} md={10}>
-                    <div style={{ alignItems: 'center' }}>
-                        <Iframe
-                            url={renderUrl()}
-                            width="100%"
-                            height="1000px"
-                        ></Iframe>
+            <main className="tool-workspace model-workspace" aria-label="CentileBrain Models">
+                <ModelNavigation />
+                <div className="model-surface">
+                    <div className="tool-model-controls">
+                        <ButtonGroup
+                            className="model-options"
+                            variant="contained"
+                            aria-label="Brain measurements"
+                        >
+                            {measures.map(option => (
+                                <Button
+                                    key={option.id}
+                                    aria-pressed={measure === option}
+                                    onClick={() => setMeasure(option)}
+                                >
+                                    {option.label}
+                                </Button>
+                            ))}
+                        </ButtonGroup>
+                        <div className="tool-sex-options" role="group" aria-labelledby="model-sex-label">
+                            <span className="model-sex-label" id="model-sex-label">Sex</span>
+                            <div className="tool-switch-options">
+                                <FormControlLabel
+                                    control={
+                                        <Switch
+                                            checked={female}
+                                            onChange={() => setFemale(true)}
+                                            color="primary"
+                                            name="female"
+                                        />
+                                    }
+                                    label="Female"
+                                />
+                                <FormControlLabel
+                                    control={
+                                        <Switch
+                                            checked={!female}
+                                            onChange={() => setFemale(false)}
+                                            color="primary"
+                                            name="male"
+                                        />
+                                    }
+                                    label="Male"
+                                />
+                            </div>
+                        </div>
                     </div>
-                </Grid>
-                <Grid item xs={12} md={1}></Grid>
-            </Grid>
-        </sections>
+                    <ToolCalculator
+                        title="CentileBrain model calculator"
+                        url={calculatorUrl}
+                        preconnect="https://centilebrain-applications.shinyapps.io"
+                    />
+                </div>
+            </main>
+        </div>
     );
 }

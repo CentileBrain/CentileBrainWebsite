@@ -2,15 +2,10 @@ body {
     background: radial-gradient(#e5e5e5, #ffff, #e5e5e5);
 }
 
-.card {
+.team-container .card {
     width: 20rem;
-    overflow: hidden; /* prevents scaled image from overflowing */
-    transition: box-shadow 0.5s ease; /* smooth shadow transition */
-}
-
-.card:hover {
-    box-shadow: 5px 10px 20px 1px rgba(0, 0, 0, 0.253) !important;
-    transition: transform 0.5s ease;
+    max-width: 100%;
+    overflow: hidden;
 }
 
 .card-body {
@@ -22,13 +17,8 @@ body {
     padding: 0.4rem 1.9rem;
 }
 
-.container-fluid .row {
+.team-container .container-fluid > .row {
+    min-width: 0;
+    max-width: 100%;
     padding-top: 6rem;
-}
-
-.card-img-top.enlarge-hover {
-    transition: transform 0.5s ease-in-out;
-}
-.card-img-top.enlarge-hover:hover {
-    transform: scale(1.01);
 }

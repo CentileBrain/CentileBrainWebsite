@@ -14,6 +14,7 @@
         "express": "^4.17.1",
         "node-fetch": "^3.3.2",
         "octokit": "^3.1.0",
+        "pako": "1.0.11",
         "plotly.js": "^2.8.1",
         "prop-types": "^15.6.0",
         "rc-queue-anim": "^1.4.0",
@@ -73,7 +74,7 @@
     ],
     "private": true,
     "scripts": {
-        "build": "atool-build && cp index.html dist && cp CNAME dist && cp Centilebrain_favicon.jpg dist",
+        "build": "atool-build && npm run prepare:curves -- dist/curves && cp index.html dist && cp CNAME dist && cp Centilebrain_favicon.jpg dist",
         "check": "npm run prettier-check && npm run eslint-check",
         "deploy": "rm -rf dist && npm run build && node ./deploy.js",
         "eslint-check": "eslint --no-error-on-unmatched-pattern \"src/**/*.{js,jsx}\"",
@@ -82,8 +83,10 @@
         "lint": "eslint --ext .js,.jsx src/",
         "prettier-check": "prettier --config ./.prettierrc.json --check \"./src/**/*.{js,jsx,css,less}\"",
         "prettier-fix": "prettier --config ./.prettierrc.json --write \"./src/**/*.{js,jsx,css,less}\"",
+        "prepare:curves": "node scripts/prepare-curves.js",
+        "prestart": "npm run prepare:curves",
         "start": "dora --plugins webpack",
-        "test": "atool-test-mocha ./**/__tests__/*-test.js"
+        "test": "node tests/site-regression.js"
     },
     "proxy": "https://raw.githubusercontent.com"
 }

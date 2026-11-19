@@ -6,11 +6,6 @@
     box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
     border: 1px solid rgba(0, 0, 0, 0.04);
     overflow: hidden;
-    transition: box-shadow 0.3s ease;
-}
-
-.polished-card:hover {
-    box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.08);
 }
 
 .hidden {

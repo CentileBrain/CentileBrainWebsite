@@ -1,0 +1,128 @@
+:root {
+    --site-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --site-hover-motion: 220ms var(--site-hover-ease);
+    --site-hover-tint: #edf4fb;
+    --site-hover-ink: #17476e;
+    --site-hover-line: #9ebbd5;
+    --site-focus: #4179ad;
+    --site-hover-shift: -1px;
+    --site-hover-shadow: 0 3px 10px rgba(0, 21, 41, 0.08), 0 16px 34px -16px rgba(0, 21, 41, 0.25);
+    --site-media-scale: 1.025;
+    --site-icon-scale: 1.07;
+}
+
+:where(#root) a[href] {
+    text-underline-offset: 0.18em;
+    transition: color var(--site-hover-motion), text-decoration-color var(--site-hover-motion);
+}
+
+:where(#root) a[href]:focus-visible,
+#header .nav-phone-icon:focus-visible,
+.vault-viewer-controls .Mui-focusVisible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: 2px;
+}
+
+#header .ant-menu-item {
+    transition: background-color var(--site-hover-motion), border-color var(--site-hover-motion),
+        color var(--site-hover-motion);
+}
+
+#header .ant-menu-item a {
+    transition: transform var(--site-hover-motion);
+}
+
+#header .ant-menu-item a:focus-visible {
+    outline-offset: -4px;
+}
+
+.site-hover-card,
+.site-hover-card.MuiCard-root,
+.polished-card {
+    transition: box-shadow var(--site-hover-motion);
+}
+
+.site-hover-media {
+    transition: transform var(--site-hover-motion);
+}
+
+.site-hover-card .MuiCardActionArea-focusHighlight {
+    background-color: var(--site-hover-ink);
+    transition: opacity var(--site-hover-motion);
+}
+
+.publication-item {
+    transition: background-color var(--site-hover-motion), box-shadow var(--site-hover-motion);
+}
+
+.explore-root .MuiAccordionSummary-root {
+    transition: min-height var(--site-hover-motion), background-color var(--site-hover-motion),
+        box-shadow var(--site-hover-motion);
+}
+
+.explore-root .MuiAccordionSummary-expandIcon {
+    transition: transform var(--site-hover-motion);
+}
+
+.site-hover-card:focus-within {
+    box-shadow: var(--site-hover-shadow);
+}
+
+.publication-item:focus-within,
+.explore-root .MuiAccordionSummary-root.Mui-focusVisible {
+    background-color: var(--site-hover-tint);
+    box-shadow: inset 3px 0 0 var(--site-hover-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #header .ant-menu-item:hover {
+        background-color: var(--site-hover-tint);
+        color: var(--site-hover-ink);
+    }
+
+    #header .ant-menu-item:hover a {
+        transform: translateY(var(--site-hover-shift));
+    }
+
+    .site-hover-card:hover {
+        box-shadow: var(--site-hover-shadow);
+    }
+
+    .site-hover-card:hover .site-hover-media {
+        transform: translateY(var(--site-hover-shift)) scale(var(--site-media-scale));
+    }
+
+    .polished-card:hover {
+        box-shadow: var(--site-hover-shadow);
+    }
+
+    .publication-item:hover,
+    .explore-root .MuiAccordionSummary-root:hover {
+        background-color: var(--site-hover-tint);
+        box-shadow: inset 3px 0 0 var(--site-hover-line);
+    }
+
+    .tool-document a[href]:hover,
+    .polished-card a[href]:not(.MuiButton-root):hover,
+    footer:not(.dark) a[href]:hover {
+        color: var(--site-hover-ink);
+    }
+
+    .vault-viewer-controls .MuiIconButton-root:hover {
+        background-color: var(--site-hover-tint);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --site-hover-motion: 0ms;
+        --site-hover-shift: 0px;
+        --site-media-scale: 1;
+        --site-icon-scale: 1;
+    }
+
+    #header .nav-animate-enter {
+        animation: none;
+        opacity: 1;
+    }
+}

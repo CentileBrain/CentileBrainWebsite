@@ -1,4 +1,5 @@
 dist
+/curves/
 node_modules
 .DS_Store
 *.icloud

@@ -2,7 +2,7 @@ import './card-style.css';
 import React from 'react';
 
 export default function Card({ imgsrc, name, title, className }) {
-    const cardClass = `card text-center ${className || ''}`; // merge classes
+    const cardClass = `card text-center site-hover-card ${className || ''}`; // merge classes
 
     if (!imgsrc) {
         return (
@@ -26,7 +26,7 @@ export default function Card({ imgsrc, name, title, className }) {
     return (
         <div className={cardClass}>
             <div className="overflow">
-                <img src={imgsrc} alt="team member" className="card-img-top" />
+                <img src={imgsrc} alt="team member" className="card-img-top site-hover-media" />
             </div>
             <div className="card-body text-dark">
                 <h4 className="card-title">{name}</h4>

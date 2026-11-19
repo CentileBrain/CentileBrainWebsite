@@ -10,14 +10,10 @@ function Banner(props) {
     const [isLoaded, setIsLoaded] = useState(false);
 
     useEffect(() => {
-        // 1. Create a virtual image instance
         const img = new Image();
+        img.onload = () => setIsLoaded(true);
         img.src = BACKGROUND_IMAGE_URL;
-
-        // 2. Once the browser has the data, set state to true
-        img.onload = () => {
-            setIsLoaded(true);
-        };
+        return () => { img.onload = null; };
     }, []);
 
     return (

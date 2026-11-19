@@ -19,11 +19,6 @@
     padding: 0 32px !important;
     min-height: 88px !important;
     border-radius: 8px;
-    transition: background-color 0.2s ease;
-}
-
-.MuiAccordionSummary-root:hover {
-    background-color: rgba(0, 21, 41, 0.03);
 }
 
 .MuiAccordionSummary-content {

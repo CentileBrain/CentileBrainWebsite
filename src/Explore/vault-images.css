@@ -1,0 +1,120 @@
+.tool-data-figure {
+    display: flex;
+    flex-direction: column;
+}
+
+.vault-image-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    cursor: zoom-in;
+}
+
+.vault-image-trigger img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tool-data-figure figcaption {
+    flex: 1;
+    border-top: 1px solid var(--tool-line);
+}
+
+.vault-image-expand {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid rgba(20, 61, 98, 0.18);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #143d62;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 21, 41, 0.08);
+    transition: transform var(--site-hover-motion), box-shadow var(--site-hover-motion);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vault-image-trigger:hover .vault-image-expand {
+        transform: translateY(var(--site-hover-shift)) scale(var(--site-icon-scale));
+        box-shadow: var(--site-hover-shadow);
+    }
+}
+
+.vault-image-trigger:focus-visible,
+.vault-viewer-stage:focus-visible {
+    outline: 2px solid var(--site-focus);
+    outline-offset: -3px;
+}
+
+.vault-viewer-backdrop.MuiBackdrop-root {
+    background-color: rgba(0, 15, 31, 0.82);
+}
+
+.vault-viewer.MuiDialog-paper {
+    width: min(1120px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: 12px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 24px 70px rgba(0, 15, 31, 0.35);
+}
+
+.vault-viewer-controls {
+    display: flex;
+    flex-shrink: 0;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 6px 10px;
+    border-bottom: 1px solid #d9e4ee;
+}
+
+.vault-viewer-controls .MuiIconButton-root {
+    padding: 10px;
+    color: #143d62;
+    transition: background-color var(--site-hover-motion);
+}
+
+.vault-viewer-stage {
+    min-height: 0;
+    padding: 10px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: #f2f6fa;
+}
+
+.vault-viewer-image {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 105px);
+    max-height: calc(100dvh - 105px);
+    margin: 0 auto;
+    border-radius: 8px;
+}
+
+.vault-viewer-zoomed .vault-viewer-image {
+    max-width: none;
+    max-height: none;
+}
+
+@media (max-width: 480px) {
+    .vault-viewer.MuiDialog-paper {
+        border-radius: 14px;
+    }
+
+    .vault-viewer-stage {
+        padding: 6px;
+    }
+}

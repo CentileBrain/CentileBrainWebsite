@@ -12,7 +12,7 @@ webpackJsonp([6,5],[
 
 	var _reactDom2 = _interopRequireDefault(_reactDom);
 
-	__webpack_require__(709);
+	__webpack_require__(705);
 
 	var _App = __webpack_require__(661);
 
@@ -64075,7 +64075,7 @@ webpackJsonp([6,5],[
 
 	__webpack_require__(99);
 
-	__webpack_require__(705);
+	__webpack_require__(706);
 
 	__webpack_require__(660);
 
@@ -64447,7 +64447,7 @@ webpackJsonp([6,5],[
 
 	__webpack_require__(99);
 
-	__webpack_require__(706);
+	__webpack_require__(707);
 
 /***/ }),
 /* 661 */
@@ -67907,7 +67907,7 @@ webpackJsonp([6,5],[
 
 	'use strict';
 
-	__webpack_require__(708);
+	__webpack_require__(709);
 
 	__webpack_require__(702);
 
@@ -68451,7 +68451,7 @@ webpackJsonp([6,5],[
 	});
 	exports.default = TeamPage;
 
-	__webpack_require__(707);
+	__webpack_require__(708);
 
 	__webpack_require__(716);
 

@@ -64716,31 +64716,25 @@ webpackJsonp([6,5],[
 	                _react2.default.createElement(_reactRouterDom.Route, {
 	                    path: '/ruiyang',
 	                    component: function component() {
-	                        window.location.href = 'https://www.researchgate.net/profile/Ruiyang-Ge';
+	                        window.location.href = 'https://ruiyangge.github.io/';
 	                        return null;
 	                    }
 	                }),
 	                _react2.default.createElement(_reactRouterDom.Route, {
 	                    path: '/yuetong',
 	                    component: function component() {
-	                        window.location.href = 'https://linkedin.com/in/yuetong-jordan-yu';
+	                        window.location.href = 'https://www.linkedin.com/in/yuetong-jordan-yu/';
 	                        return null;
 	                    }
 	                }),
 	                _react2.default.createElement(_reactRouterDom.Route, {
 	                    path: '/vera',
 	                    component: function component() {
-	                        window.location.href = 'https://www.linkedIn.com/in/VeraFanYunan';
+	                        window.location.href = 'https://www.linkedin.com/in/verafanyn/';
 	                        return null;
 	                    }
 	                }),
-	                _react2.default.createElement(_reactRouterDom.Route, {
-	                    path: '/chuntong',
-	                    component: function component() {
-	                        window.location.href = 'https://cgao.info';
-	                        return null;
-	                    }
-	                }),
+	                _react2.default.createElement(_reactRouterDom.Redirect, { exact: true, from: '/chuntong', to: '/team' }),
 	                _react2.default.createElement(_reactRouterDom.Route, {
 	                    path: '/yixuan',
 	                    component: function component() {
@@ -68705,20 +68699,11 @@ webpackJsonp([6,5],[
 	                        _react2.default.createElement(
 	                            'div',
 	                            { className: 'col-md-4' },
-	                            _react2.default.createElement(
-	                                _reactRouterDom.Link,
-	                                {
-	                                    to: { pathname: '/chuntong' },
-	                                    style: { textDecoration: 'none' },
-	                                    target: '_blank'
-	                                },
-	                                _react2.default.createElement(_Card2.default, {
-	                                    className: 'enlarge-hover',
-	                                    imgsrc: 'https://centilebrainwebsiteimage.s3.amazonaws.com/chuntong.jpg',
-	                                    name: 'Chuntong Gao',
-	                                    title: 'Computer Scientist'
-	                                })
-	                            )
+	                            _react2.default.createElement(_Card2.default, {
+	                                imgsrc: 'https://centilebrainwebsiteimage.s3.amazonaws.com/chuntong.jpg',
+	                                name: 'Chuntong Gao',
+	                                title: 'Computer Scientist'
+	                            })
 	                        ),
 	                        _react2.default.createElement(
 	                            'div',

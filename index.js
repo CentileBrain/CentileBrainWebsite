@@ -68643,6 +68643,25 @@ webpackJsonp([6,5],[
 	                            'div',
 	                            { className: 'col-md-4' },
 	                            _react2.default.createElement(
+	                                'a',
+	                                {
+	                                    href: 'https://www.polyu.edu.hk/rs/people/research-assistant-professors/dr-kevin-yu/',
+	                                    style: { textDecoration: 'none' },
+	                                    target: '_blank',
+	                                    rel: 'noopener noreferrer'
+	                                },
+	                                _react2.default.createElement(_Card2.default, {
+	                                    className: 'enlarge-hover',
+	                                    imgsrc: 'media/kevin-yu.196a1aee.jpg',
+	                                    name: 'Dr. Kevin Yu',
+	                                    title: 'Research Assistant Professor'
+	                                })
+	                            )
+	                        ),
+	                        _react2.default.createElement(
+	                            'div',
+	                            { className: 'col-md-4' },
+	                            _react2.default.createElement(
 	                                _reactRouterDom.Link,
 	                                {
 	                                    to: { pathname: '/faye' },
@@ -68656,7 +68675,15 @@ webpackJsonp([6,5],[
 	                                    title: 'Cognitive Neuroscientist '
 	                                })
 	                            )
-	                        ),
+	                        )
+	                    )
+	                ),
+	                _react2.default.createElement(
+	                    'div',
+	                    { className: 'container-fluid d-flex justify-content-center' },
+	                    _react2.default.createElement(
+	                        'div',
+	                        { className: 'row' },
 	                        _react2.default.createElement(
 	                            'div',
 	                            { className: 'col-md-4' },
@@ -68674,15 +68701,7 @@ webpackJsonp([6,5],[
 	                                    title: 'Computer Scientist'
 	                                })
 	                            )
-	                        )
-	                    )
-	                ),
-	                _react2.default.createElement(
-	                    'div',
-	                    { className: 'container-fluid d-flex justify-content-center' },
-	                    _react2.default.createElement(
-	                        'div',
-	                        { className: 'row' },
+	                        ),
 	                        _react2.default.createElement(
 	                            'div',
 	                            { className: 'col-md-4' },
@@ -68718,7 +68737,15 @@ webpackJsonp([6,5],[
 	                                    title: 'Computer Scientist'
 	                                })
 	                            )
-	                        ),
+	                        )
+	                    )
+	                ),
+	                _react2.default.createElement(
+	                    'div',
+	                    { className: 'container-fluid d-flex justify-content-center' },
+	                    _react2.default.createElement(
+	                        'div',
+	                        { className: 'row' },
 	                        _react2.default.createElement(
 	                            'div',
 	                            { className: 'col-md-4' },
@@ -68736,15 +68763,7 @@ webpackJsonp([6,5],[
 	                                    title: 'Data Scientist '
 	                                })
 	                            )
-	                        )
-	                    )
-	                ),
-	                _react2.default.createElement(
-	                    'div',
-	                    { className: 'container-fluid d-flex justify-content-center' },
-	                    _react2.default.createElement(
-	                        'div',
-	                        { className: 'row' },
+	                        ),
 	                        _react2.default.createElement(
 	                            'div',
 	                            { className: 'col-md-4' },
@@ -68760,25 +68779,6 @@ webpackJsonp([6,5],[
 	                                    imgsrc: 'https://centilebrainwebsiteimage.s3.amazonaws.com/Amirhossein.jpeg',
 	                                    name: 'Dr. Amirhossein Modabbernia',
 	                                    title: 'Clinical Neuroscientist'
-	                                })
-	                            )
-	                        ),
-	                        _react2.default.createElement(
-	                            'div',
-	                            { className: 'col-md-4' },
-	                            _react2.default.createElement(
-	                                'a',
-	                                {
-	                                    href: 'https://www.polyu.edu.hk/rs/people/research-assistant-professors/dr-kevin-yu/',
-	                                    style: { textDecoration: 'none' },
-	                                    target: '_blank',
-	                                    rel: 'noopener noreferrer'
-	                                },
-	                                _react2.default.createElement(_Card2.default, {
-	                                    className: 'enlarge-hover',
-	                                    imgsrc: 'media/kevin-yu.196a1aee.jpg',
-	                                    name: 'Dr. Kevin Yu',
-	                                    title: 'Research Assistant Professor'
 	                                })
 	                            )
 	                        )

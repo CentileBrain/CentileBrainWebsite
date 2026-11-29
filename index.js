@@ -67518,7 +67518,7 @@ webpackJsonp([6,5],[
 	    }
 	});
 
-	var featureData = [{ title: 'Explore Dataset', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/explore2.svg', link: '/explore' }, { title: 'Generate Estimates', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1251018502%20Upload.svg', link: '/model' }, { title: 'Generate Models', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1155106799_Model.svg', link: '/tutorial' }, { title: 'Global BrainAGE', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/Global+BrainAGE.png', link: '/brainAge_global' }, { title: 'Network BrainAGE', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/Network+BrainAGE.jpg', link: '/brainAge_network' }, { title: 'eHarmonize', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/eharmonize.JPG', link: '/eHarmonize' }, { title: 'FAQ', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/FAQ.png', link: '/faq' }, { title: 'Core Team', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-966858736_Team.svg', link: '/team' }, { title: 'Publications', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1323841513%20publications.svg', link: '/publications' }];
+	var featureData = [{ title: 'Explore Dataset', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/explore2.svg', link: '/explore' }, { title: 'Generate Estimates', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1251018502%20Upload.svg', link: '/model' }, { title: 'Generate Models', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1155106799_Model.svg', link: '/tutorial' }, { title: 'Global BrainAGE', img: 'media/global-brainage.6b6d437f.webp', link: '/brainAge_global' }, { title: 'Network BrainAGE', img: 'media/network-brainage.9e19fc3e.webp', link: '/brainAge_network' }, { title: 'eHarmonize', img: 'media/eharmonize.5c95de8e.webp', link: '/eHarmonize' }, { title: 'FAQ', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/FAQ.png', link: '/faq' }, { title: 'Core Team', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-966858736_Team.svg', link: '/team' }, { title: 'Publications', img: 'https://centilebrainwebsiteimage.s3.amazonaws.com/iStock-1323841513%20publications.svg', link: '/publications' }];
 
 	function Features() {
 	    var classes = useStyles();
@@ -68760,6 +68760,25 @@ webpackJsonp([6,5],[
 	                                    imgsrc: 'https://centilebrainwebsiteimage.s3.amazonaws.com/Amirhossein.jpeg',
 	                                    name: 'Dr. Amirhossein Modabbernia',
 	                                    title: 'Clinical Neuroscientist'
+	                                })
+	                            )
+	                        ),
+	                        _react2.default.createElement(
+	                            'div',
+	                            { className: 'col-md-4' },
+	                            _react2.default.createElement(
+	                                'a',
+	                                {
+	                                    href: 'https://www.polyu.edu.hk/rs/people/research-assistant-professors/dr-kevin-yu/',
+	                                    style: { textDecoration: 'none' },
+	                                    target: '_blank',
+	                                    rel: 'noopener noreferrer'
+	                                },
+	                                _react2.default.createElement(_Card2.default, {
+	                                    className: 'enlarge-hover',
+	                                    imgsrc: 'media/kevin-yu.196a1aee.jpg',
+	                                    name: 'Dr. Kevin Yu',
+	                                    title: 'Research Assistant Professor'
 	                                })
 	                            )
 	                        )

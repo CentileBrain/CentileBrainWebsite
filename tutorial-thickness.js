@@ -71,19 +71,17 @@ webpackJsonp([0,5],{
 	function TutorialPage2() {
 	    return _react2.default.createElement(
 	        'div',
-	        { className: 'tool-page' },
+	        { className: 'tool-page site-tutorial-page' },
 	        _react2.default.createElement(_Header2.default, null),
 	        _react2.default.createElement(
 	            'nav',
-	            { className: 'tutorialNav tool-navigation' },
+	            {
+	                className: 'tutorialNav tool-navigation site-tutorial-navigation',
+	                'aria-label': 'Tutorial topics'
+	            },
 	            _react2.default.createElement(
 	                _reactRouterDom.NavLink,
-	                {
-	                    exact: true,
-	                    to: '/tutorial',
-	                    className: 'tutorial1',
-	                    style: { width: '200px' }
-	                },
+	                { exact: true, to: '/tutorial', className: 'tutorial1' },
 	                _react2.default.createElement(
 	                    'span',
 	                    null,
@@ -92,12 +90,7 @@ webpackJsonp([0,5],{
 	            ),
 	            _react2.default.createElement(
 	                _reactRouterDom.NavLink,
-	                {
-	                    exact: true,
-	                    to: '/tutorial2',
-	                    className: 'tutorial2',
-	                    style: { width: '200px' }
-	                },
+	                { exact: true, to: '/tutorial2', className: 'tutorial2' },
 	                _react2.default.createElement(
 	                    'span',
 	                    null,
@@ -106,12 +99,7 @@ webpackJsonp([0,5],{
 	            ),
 	            _react2.default.createElement(
 	                _reactRouterDom.NavLink,
-	                {
-	                    exact: true,
-	                    to: '/tutorial3',
-	                    className: 'tutorial3',
-	                    style: { width: '200px' }
-	                },
+	                { exact: true, to: '/tutorial3', className: 'tutorial3' },
 	                _react2.default.createElement(
 	                    'span',
 	                    null,
@@ -120,12 +108,7 @@ webpackJsonp([0,5],{
 	            ),
 	            _react2.default.createElement(
 	                _reactRouterDom.NavLink,
-	                {
-	                    exact: true,
-	                    to: '/tutorial4',
-	                    className: 'tutorial4',
-	                    style: { width: '200px' }
-	                },
+	                { exact: true, to: '/tutorial4', className: 'tutorial4' },
 	                _react2.default.createElement(
 	                    'span',
 	                    null,
@@ -138,7 +121,7 @@ webpackJsonp([0,5],{
 	            { className: 'tool-workspace' },
 	            _react2.default.createElement(
 	                'article',
-	                { className: 'tool-panel tool-document' },
+	                { className: 'tool-panel tool-document site-tutorial-document site-enter' },
 	                _react2.default.createElement(
 	                    'h1',
 	                    { className: 'tool-heading' },

@@ -22,7 +22,7 @@ webpackJsonp([4,5],{
 
 	var _model_2_html2 = _interopRequireDefault(_model_2_html);
 
-	var _ModelNavigation = __webpack_require__(120);
+	var _ModelNavigation = __webpack_require__(119);
 
 	var _ModelNavigation2 = _interopRequireDefault(_ModelNavigation);
 

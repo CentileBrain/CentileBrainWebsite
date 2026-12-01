@@ -7,11 +7,9 @@
     --tool-focus: #4179ad;
     --tool-content-inset: 15px;
     --tool-hover: var(--site-hover-tint);
-    --tool-shadow: 0 2px 5px rgba(0, 21, 41, 0.05), 0 14px 32px -18px rgba(0, 21, 41, 0.27);
-    --tool-ease: var(--site-hover-ease);
+    --tool-shadow: 0 2px 5px rgba(0, 21, 41, 0.05),
+        0 14px 32px -18px rgba(0, 21, 41, 0.27);
     --tool-motion: var(--site-hover-motion);
-    --tool-enter: 250ms var(--tool-ease);
-    --tool-exit: 110ms ease-out;
 }
 
 .tool-page .tool-navigation {
@@ -38,28 +36,25 @@
     content: '';
     border-radius: 10px;
     background: #fff;
-    box-shadow: inset 0 0 0 1px rgba(20, 61, 98, 0.1), 0 2px 5px rgba(0, 21, 41, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(20, 61, 98, 0.1),
+        0 2px 5px rgba(0, 21, 41, 0.07);
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--tool-motion), box-shadow var(--tool-motion),
-        transform var(--tool-motion);
+    transition: opacity var(--site-selection-motion),
+        box-shadow var(--site-selection-motion);
 }
 
-.tool-page :is(
-    .model-navigation > a,
-    .tool-navigation > a[aria-current='page']
-) {
+.tool-page :is(.model-navigation > a, .tool-navigation > a[aria-current='page']) {
     color: #fff;
 }
 
-.tool-page :is(
-    .model-navigation > a,
-    .tool-navigation > a[aria-current='page']
-)::before {
+.tool-page
+    :is(.model-navigation > a, .tool-navigation > a[aria-current='page'])::before {
     background: linear-gradient(160deg, var(--tool-blue), var(--tool-navy));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.19), 0 3px 7px rgba(0, 21, 41, 0.23);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.19),
+        0 3px 7px rgba(0, 21, 41, 0.23);
     opacity: 1;
-    transition-property: box-shadow, transform;
+    transition-property: box-shadow;
 }
 
 .tool-page .tool-navigation > a:focus-visible,
@@ -73,16 +68,24 @@
         opacity: 1;
     }
 
-    .tool-page :is(
-        .model-navigation > a,
-        .tool-navigation > a[aria-current='page']
-    ):hover::before {
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.23), 0 4px 10px rgba(0, 21, 41, 0.31);
+    .tool-page
+        :is(
+            .model-navigation > a,
+            .tool-navigation > a[aria-current='page']
+        ):hover::before {
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.23),
+            0 4px 10px rgba(0, 21, 41, 0.31);
     }
 }
 
-.tool-page :is(.tool-heading, .tool-heading a, .MuiInput-root, .MuiSelect-icon,
-    .MuiFormLabel-root.Mui-focused) {
+.tool-page
+    :is(
+        .tool-heading,
+        .tool-heading a,
+        .MuiInput-root,
+        .MuiSelect-icon,
+        .MuiFormLabel-root.Mui-focused
+    ) {
     color: var(--tool-navy);
 }
 
@@ -108,8 +111,7 @@
     border-bottom-color: var(--tool-blue);
 }
 
-.tool-page .MuiSelect-select,
-.tool-select-menu .MuiMenuItem-root {
+.tool-page .MuiSelect-select {
     transition: background-color var(--tool-motion);
 }
 
@@ -123,7 +125,8 @@
 }
 
 .tool-page .MuiSwitch-switchBase {
-    transition: transform var(--tool-motion), background-color var(--tool-motion);
+    transition: transform var(--site-selection-motion),
+        background-color var(--site-selection-motion);
 }
 
 .tool-page .MuiSwitch-track {
@@ -146,18 +149,21 @@
     inset: -3px -4px;
     content: '';
     border-radius: 12px;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent) var(--track-fill);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent)
+        var(--track-fill);
     box-shadow: inset 0 0 0 1px var(--track-line);
     pointer-events: none;
-    transition: background-color var(--tool-motion), box-shadow var(--tool-motion);
+    transition: background-color var(--site-selection-motion),
+        box-shadow var(--site-selection-motion);
 }
 
 .tool-page .MuiSwitch-thumb {
     color: #fff;
     background-color: #fff;
-    box-shadow: inset 0 0 0 1px rgba(0, 21, 41, 0.19), 0 1px 4px rgba(0, 21, 41, 0.23);
+    box-shadow: inset 0 0 0 1px rgba(0, 21, 41, 0.19),
+        0 1px 4px rgba(0, 21, 41, 0.23);
     transform: scale(0.8);
-    transition: transform var(--tool-motion);
+    transition: transform 240ms var(--motion-spring), box-shadow var(--tool-motion);
 }
 
 .tool-page .MuiSwitch-switchBase.Mui-focusVisible + .MuiSwitch-track::before {
@@ -169,30 +175,77 @@
     background-color: rgba(20, 61, 98, 0.07);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .tool-page .tool-navigation > a:active::before {
-        transform: translateY(1px) scale(0.985);
-    }
-
-    .tool-page .MuiSwitch-switchBase:active .MuiSwitch-thumb {
-        transform: scale(0.72);
-    }
-}
-
 .tool-select-menu.MuiPaper-root {
     color: var(--tool-navy);
-    border-radius: 14px;
-    box-shadow: inset 0 0 0 1px var(--tool-line), 0 10px 26px rgba(0, 21, 41, 0.15);
+    max-width: min(420px, calc(100vw - 32px));
+    margin-top: 6px;
+    border-radius: 18px;
+    background: linear-gradient(155deg, #fff 30%, #f2f7fc);
+    box-shadow: inset 0 0 0 1px #c9d8e8, inset 0 2px 0 #fff, 0 4px 10px #122f4c0a,
+        0 18px 42px -12px #122f4c40;
+    scrollbar-width: thin;
+    scrollbar-color: #b4c8dc transparent;
+    overscroll-behavior: contain;
+}
+
+.tool-select-menu .MuiMenu-list {
+    padding: 7px;
+}
+
+.tool-select-menu .MuiMenuItem-root {
+    position: relative;
+    min-height: 42px;
+    margin: 2px 0;
+    padding: 10px 38px 10px 13px;
+    border-radius: 11px;
+    color: #304d67;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: normal;
 }
 
 .tool-select-menu .MuiMenuItem-root:hover,
 .tool-select-menu .MuiMenuItem-root.Mui-focusVisible {
-    background-color: var(--tool-hover);
+    background-color: #eaf1f8;
+    color: #123c60;
+}
+
+.tool-select-menu .MuiMenuItem-root.Mui-focusVisible {
+    outline: 2px solid #668eaf;
+    outline-offset: -2px;
 }
 
 .tool-select-menu .MuiMenuItem-root.Mui-selected {
-    background-color: #e4eef9;
-    box-shadow: inset 3px 0 var(--tool-blue);
+    color: #fff;
+    background-color: #173d60;
+    background-image: linear-gradient(120deg, #234f76, #143754);
+    box-shadow: inset 0 1px 0 #ffffff24, 0 3px 7px #14375424;
+}
+
+.tool-select-menu .MuiMenuItem-root.Mui-selected.Mui-focusVisible {
+    outline-color: #b8d9f3;
+}
+
+.tool-select-menu .MuiMenuItem-root.Mui-selected::after {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 6px;
+    height: 11px;
+    border: solid currentColor;
+    border-width: 0 1.75px 1.75px 0;
+    transform: translateY(-65%) rotate(45deg);
+    pointer-events: none;
+    content: '';
+}
+
+@media (forced-colors: active) {
+    .tool-select-menu .MuiMenuItem-root.Mui-selected {
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+    }
 }
 
 .tool-page :is(.tool-figure, iframe[width='100%'])[src]:not([src='']) {
@@ -204,51 +257,10 @@
     border-color: var(--tool-line);
 }
 
-/* Keep the header steady and animate the controls and content within the route. */
-.tool-page:is(.fade-enter, .fade-enter-active, .fade-exit, .fade-exit-active) {
-    transform: none;
-}
-
-.tool-page:is(.fade-enter, .fade-enter-active) {
-    z-index: 1;
-    background-color: #fff;
-    opacity: 1;
-}
-
-.tool-page:is(.fade-exit, .fade-exit-active) {
-    pointer-events: none;
-}
-
-.tool-page.fade-exit-active {
-    transition: opacity var(--tool-exit);
-}
-
-.tool-page.fade-enter .tool-navigation {
-    opacity: 0;
-    transform: translateY(6px);
-}
-
-.tool-page.fade-enter-active .tool-navigation {
-    opacity: 1;
-    transform: none;
-    transition: opacity var(--tool-enter), transform var(--tool-enter);
-}
-
 @media (prefers-reduced-motion: reduce) {
-    .tool-page,
-    .tool-select-menu {
-        --tool-motion: 0ms;
-        --tool-enter: 0ms;
-        --tool-exit: 0ms;
-    }
-
-    .tool-page.fade-enter .tool-navigation {
-        opacity: 1;
-        transform: none;
-    }
-
-    .tool-page .MuiTouchRipple-root {
-        display: none;
+    .tool-page .MuiSwitch-switchBase,
+    .tool-page .MuiSwitch-thumb {
+        transition: none;
     }
 }
 
@@ -256,7 +268,12 @@
 .tool-page {
     --tool-gutter: clamp(14px, 3vw, 36px);
     min-height: 100vh;
-    background: radial-gradient(ellipse at 50% 0, #e9f1fa 0, #f6f9fd 42rem, #f8fafc 100%);
+    background: radial-gradient(
+        ellipse at 50% 0,
+        #e9f1fa 0,
+        #f6f9fd 42rem,
+        #f8fafc 100%
+    );
 }
 
 .tool-page > .header {
@@ -287,6 +304,126 @@
     overflow-wrap: anywhere;
 }
 
+.tool-page .tool-section-navigation {
+    --section-inset: 5px;
+    --section-track: calc(100% - 2 * var(--section-inset));
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(var(--section-count), minmax(0, 1fr));
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--tool-gutter));
+    max-width: 850px;
+    height: auto;
+    margin: clamp(24px, 4vw, 50px) auto 0;
+    padding: var(--section-inset);
+    overflow: clip;
+    border: 1px solid #d1deec;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #e6eef7, #eef4f9);
+    box-shadow: 0 1px 2px #0c294508, inset 0 1px 0 #ffffffa8;
+}
+
+.tool-section-navigation[data-section-count='3'] {
+    max-width: 1120px;
+}
+
+.tool-section-navigation::before,
+.tool-section-navigation::after {
+    position: absolute;
+    z-index: -1;
+    box-sizing: border-box;
+    border: 1px solid #c3d7e8;
+    border-radius: 11px;
+    background: linear-gradient(90deg, #4179ad, #6d9fc3) center bottom 6px / 22px 2px
+            no-repeat,
+        linear-gradient(155deg, #fff 28%, #f2f8ff);
+    box-shadow: 0 2px 4px #0c294510, 0 7px 13px -8px #0c294559;
+    content: '';
+    pointer-events: none;
+    transition: transform var(--site-selection-motion);
+}
+
+.tool-section-navigation::before {
+    inset: var(--section-inset) auto var(--section-inset) var(--section-inset);
+    width: calc(var(--section-track) / var(--section-count));
+    transform: translateX(calc(100% * var(--section-active)));
+}
+
+.tool-section-navigation::after {
+    display: none;
+}
+
+.tool-page .tool-section-navigation > a {
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 11px 12px 14px;
+    border-radius: 11px;
+    color: var(--tool-ink);
+    font-size: clamp(0.875rem, 1.2vw, 0.9375rem);
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-align: center;
+    text-decoration: none;
+    transition: color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.tool-section-navigation > a[aria-current='page'] {
+    color: var(--tool-navy);
+}
+
+.tool-section-navigation > a:focus-visible {
+    outline: 2px solid var(--tool-focus);
+    outline-offset: -3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .tool-section-navigation > a:hover:not([aria-current]) {
+        background-color: #ffffff9e;
+        color: var(--tool-navy);
+    }
+}
+
+@media (max-width: 580px) {
+    .tool-page .tool-section-navigation[data-section-count='3'] {
+        grid-template-columns: minmax(0, 1fr);
+        grid-auto-rows: 1fr;
+    }
+
+    .tool-section-navigation[data-section-count='3']::before {
+        display: none;
+    }
+
+    /* Start the vertical indicator in place when the links stack. */
+    .tool-section-navigation[data-section-count='3']::after {
+        display: block;
+        inset: var(--section-inset) var(--section-inset) auto;
+        height: calc(var(--section-track) / var(--section-count));
+        transform: translateY(calc(100% * var(--section-active)));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tool-section-navigation::before,
+    .tool-section-navigation::after,
+    .tool-page .tool-section-navigation > a {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .tool-section-navigation::before,
+    .tool-section-navigation::after {
+        border: 2px solid Highlight;
+    }
+}
+
 .tool-workspace {
     display: grid;
     gap: clamp(14px, 2vw, 24px);
@@ -307,6 +444,13 @@
     box-shadow: var(--tool-shadow);
 }
 
+.site-reference-loading {
+    display: grid;
+    min-height: min(44vh, 340px);
+    place-items: center;
+    padding: 24px;
+}
+
 .tool-brainage-controls,
 .tool-curve-controls {
     display: grid;
@@ -317,6 +461,16 @@
 
 .tool-brainage-controls {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 320px));
+}
+
+/* The same calculator host stays mounted across both calculator families. */
+.brainage-surface {
+    display: contents;
+}
+
+.calculator-outlet[hidden],
+.tool-calculator-frame[hidden] {
+    display: none;
 }
 
 .tool-curve-controls {
@@ -370,12 +524,30 @@
 
 .tool-select .MuiOutlinedInput-root {
     min-height: 44px;
-    border-radius: 10px;
-    background-color: #f9fbfd;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fff, #f3f7fb);
+    box-shadow: inset 0 1px 0 #fff, 0 1px 3px #163d6008;
+    transition: box-shadow var(--site-selection-motion),
+        background-color var(--site-selection-motion);
 }
 
 .tool-select .MuiOutlinedInput-notchedOutline {
-    border-color: #9bafc2;
+    border-color: #b9cadb;
+    transition: border-color var(--site-selection-motion);
+}
+
+/* Keep Bootstrap's legend layout from closing the floating label's border notch. */
+.tool-select .MuiOutlinedInput-notchedOutline > legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 0.75em;
+    line-height: 11px;
+}
+
+.tool-select .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+    border-color: #7897b3;
 }
 
 .tool-select .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
@@ -383,7 +555,40 @@
 }
 
 .tool-select .MuiSelect-outlined {
-    border-radius: 10px;
+    padding-right: 48px;
+    border-radius: 12px;
+    color: #213f5b;
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.tool-select .MuiSelect-outlined:focus {
+    border-radius: 12px;
+    background-color: transparent;
+}
+
+.tool-select .tool-select-chevron {
+    display: grid;
+    place-items: center;
+    top: calc(50% - 13px);
+    right: 10px;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    color: #4d6c88;
+    background-color: #e9f0f7;
+    box-shadow: inset 0 1px 0 #fff;
+}
+
+.tool-select-chevron svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+}
+
+.tool-select .Mui-focused .tool-select-chevron {
+    color: #fff;
+    background-color: #234f76;
 }
 
 .tool-empty {
@@ -400,6 +605,7 @@
 }
 
 .tool-calculator {
+    --calculator-height: 1000px;
     padding: var(--tool-content-inset) 0 0;
 }
 
@@ -407,24 +613,140 @@
     padding-block-start: 0;
 }
 
-.tool-frame-tools {
+.tool-frame-status {
+    position: absolute;
+    z-index: 1;
+    inset: clamp(18px, 5vh, 42px) var(--tool-content-inset) auto;
+    box-sizing: border-box;
     display: flex;
-    justify-content: flex-end;
-    padding: 0 var(--tool-content-inset) var(--tool-content-inset);
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--tool-content-inset));
+    min-height: 38px;
+    margin-inline: auto;
+    padding: 7px 12px;
+    border: 1px solid var(--tool-line);
+    border-radius: 12px;
+    background: #f9fcff;
+    box-shadow: 0 4px 16px #143d6214;
+    color: var(--tool-ink);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+    pointer-events: none;
 }
 
-.tool-frame-tools a {
+.tool-frame-status[aria-hidden='true'] {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.tool-frame-status > span {
     display: inline-flex;
     align-items: center;
-    min-height: 28px;
+    gap: 7px;
+}
+
+.tool-frame-status :is(a, button) {
+    pointer-events: auto;
+}
+
+.tool-frame-status a {
     color: var(--tool-blue);
-    font-size: 0.8125rem;
     font-weight: 600;
     text-decoration: underline;
 }
 
-.tool-calculator-frame {
+.tool-frame-status button,
+.tool-frame-reload {
+    min-height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--tool-line);
+    border-radius: 6px;
+    background: #edf4fb;
+    color: var(--tool-blue);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tool-frame-reload {
+    position: absolute;
+    inset-inline-end: var(--tool-content-inset);
+    inset-block-end: 7px;
+    border-color: transparent;
+    background: transparent;
+    font-size: 0.8125rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    padding-inline: 0;
+}
+
+.tool-frame-status button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.tool-frame-status :is(a, button):focus-visible,
+.tool-frame-reload:focus-visible {
+    outline: 2px solid var(--tool-focus);
+    outline-offset: 2px;
+}
+
+.tool-calculator-frame,
+.tool-plot-image {
     position: relative;
+}
+
+.tool-calculator-frame {
+    /* Keep room for the reload control below the form across loading states. */
+    min-height: calc(var(--calculator-height) + 42px);
+    isolation: isolate;
+    background: #fff;
+}
+
+.tool-calculator-frame:focus-visible {
+    outline: 2px solid var(--tool-focus);
+    outline-offset: -2px;
+}
+
+.tool-calculator-frame::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 clamp(12px, 6%, 64px) auto;
+    height: clamp(144px, 33vh, 256px);
+    background: radial-gradient(
+        ellipse closest-side,
+        #dbeaf8,
+        #f4f8fc 62%,
+        transparent
+    );
+    opacity: 0;
+    transform-origin: top center;
+    pointer-events: none;
+    content: '';
+}
+
+.tool-calculator-frame:is(
+        [data-load-state='queued'],
+        [data-load-state='loading']
+    )::before {
+    opacity: 1;
+}
+
+.tool-plot-image {
+    aspect-ratio: 4 / 3;
+}
+
+.tool-plot-image:not([data-load-state='ready']) {
+    background: radial-gradient(ellipse at 50% 12%, #eaf2fa, #f9fbfd 70%);
+}
+
+.tool-plot-image > img[aria-hidden='true'] {
+    visibility: hidden;
 }
 
 .tool-calculator-frame iframe,
@@ -435,7 +757,16 @@
 }
 
 .tool-calculator-frame iframe {
-    height: 1000px;
+    height: var(--calculator-height);
+}
+
+/* Keep the loading scene visible until the iframe signals its document load. */
+.tool-calculator-frame[data-load-state='loading'] > iframe:not([hidden]) {
+    visibility: hidden;
+}
+
+.tool-calculator-frame > iframe[hidden] {
+    display: none;
 }
 
 .tool-page .tool-calculator-frame iframe[width][src],
@@ -444,45 +775,12 @@
     box-shadow: none;
 }
 
-.tool-frame-status {
+.tool-plot-status {
     position: absolute;
-    z-index: 1;
-    top: 12px;
-    right: 12px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    max-width: calc(100% - 24px);
-    padding: 8px 13px;
-    border: 1px solid var(--tool-line);
-    border-radius: 12px;
-    background: #fff;
-    color: var(--tool-ink);
-    font-size: 0.8125rem;
-}
-
-.tool-frame-status button {
-    min-height: 32px;
-    padding: 2px 9px;
-    border: 1px solid var(--tool-line);
-    border-radius: 6px;
-    background: var(--tool-hover);
-    color: var(--tool-blue);
-    font: inherit;
-    cursor: pointer;
-}
-
-.tool-frame-status::before {
-    flex: 0 0 12px;
-    width: 12px;
-    height: 12px;
-    box-sizing: border-box;
-    border: 2px solid #c3d9ec;
-    border-top-color: var(--tool-blue);
-    border-radius: 50%;
-    content: '';
-    animation: tool-spin 760ms linear infinite;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 16px;
 }
 
 .tool-figure-grid {
@@ -565,24 +863,6 @@
     max-width: 100%;
 }
 
-.tool-reveal,
-.tool-reveal-next {
-    animation: tool-reveal 360ms var(--tool-ease) both;
-}
-
-.tool-reveal-next {
-    animation-delay: 48ms;
-}
-
-@keyframes tool-reveal {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-}
-
-@keyframes tool-spin {
-    to { transform: rotate(360deg); }
-}
-
 @media (max-width: 840px) {
     .tool-curve-controls {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -600,15 +880,6 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .tool-page .custom-nav {
-        flex-direction: column;
-    }
-
-    .tool-page .custom-nav > a {
-        flex-basis: auto;
-        width: 100%;
-    }
-
     .tool-page .tutorialNav {
         flex-wrap: wrap;
     }
@@ -619,12 +890,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .tool-reveal,
-    .tool-reveal-next,
-    .tool-frame-status::before {
-        animation: none;
-    }
-
     .tool-data-link:hover span {
         transform: none;
     }
@@ -682,6 +947,7 @@
 }
 
 .model-workspace .model-options {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
@@ -692,6 +958,22 @@
     border-radius: 12px;
     background: #edf3f9;
     box-shadow: none;
+    isolation: isolate;
+}
+
+.model-workspace .model-options::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 4px;
+    left: 4px;
+    width: calc((100% - 16px) / 3);
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: inset 0 0 0 1px #a9c3dc, 0 2px 5px #00152916;
+    transform: translateX(calc(var(--model-segment, 0) * (100% + 4px)));
+    transition: transform var(--site-selection-motion);
+    pointer-events: none;
+    content: '';
 }
 
 .model-workspace .model-options > .MuiButton-root {
@@ -709,12 +991,11 @@
     line-height: 1.25;
     overflow-wrap: anywhere;
     text-transform: none;
-    transition: background-color var(--tool-motion), box-shadow var(--tool-motion), color var(--tool-motion);
+    transition: background-color var(--tool-motion), box-shadow var(--tool-motion),
+        color var(--tool-motion);
 }
 
 .model-workspace .model-options > .MuiButton-root[aria-pressed='true'] {
-    background: #fff;
-    box-shadow: inset 0 0 0 1px #a9c3dc, 0 1px 3px rgba(0, 21, 41, 0.08);
     color: var(--tool-navy);
 }
 
@@ -744,15 +1025,10 @@
 }
 
 .tool-page .model-workspace .tool-calculator {
+    --calculator-height: clamp(1000px, calc(2352px - 260vw), 1520px);
     border: 0;
     border-radius: 0;
     background: transparent;
-    box-shadow: none;
-}
-
-.tool-page .model-workspace .tool-calculator-frame iframe[width] {
-    height: clamp(1000px, calc(2352px - 260vw), 1520px);
-    border-radius: 0;
     box-shadow: none;
 }
 
@@ -762,7 +1038,9 @@
         color: var(--tool-navy);
     }
 
-    .model-workspace .tool-switch-options .MuiFormControlLabel-root:has(input:not(:checked)):hover {
+    .model-workspace
+        .tool-switch-options
+        .MuiFormControlLabel-root:has(input:not(:checked)):hover {
         background: var(--tool-hover);
     }
 }
@@ -782,5 +1060,14 @@
 @media (max-width: 319px) {
     .model-workspace .model-options {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .model-workspace .model-options::before {
+        content: none;
+    }
+
+    .model-workspace .model-options > .MuiButton-root[aria-pressed='true'] {
+        background: #fff;
+        box-shadow: inset 0 0 0 1px #a9c3dc;
     }
 }

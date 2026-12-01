@@ -169,7 +169,7 @@ pre code {
 <pre class="r"><code>library(writexl)
 library(mfp)
 library(tidyverse)</code></pre>
-<p>The ComBat-GAM algorithm used below will need <a href="https://www.python.org/">Python environment</a>, here we will use R package “reticulate” to connect Python and R. Please refer to <a href="https://rstudio.github.io/reticulate/" class="uri">https://rstudio.github.io/reticulate/</a> to setup the Python environment.The required Python modules or packages include <a href="https://numpy.org/">“numpy”</a>, <a href="https://pandas.pydata.org/">“pandas”</a>, <a href="https://nipy.org/nibabel/">“nibabel”</a>, <a href="https://www.statsmodels.org/stable/index.html">“statsmodels”</a>, and <a href="(https://github.com/rpomponio/neuroHarmonize)">“neuroHarmonize”</a>.</p>
+<p>The ComBat-GAM algorithm used below will need <a href="https://www.python.org/">Python environment</a>, here we will use R package “reticulate” to connect Python and R. Please refer to <a href="https://rstudio.github.io/reticulate/" class="uri">https://rstudio.github.io/reticulate/</a> to setup the Python environment.The required Python modules or packages include <a href="https://numpy.org/">“numpy”</a>, <a href="https://pandas.pydata.org/">“pandas”</a>, <a href="https://nipy.org/nibabel/">“nibabel”</a>, <a href="https://www.statsmodels.org/stable/index.html">“statsmodels”</a>, and <a href="https://github.com/rpomponio/neuroHarmonize">“neuroHarmonize”</a>.</p>
 <p>Load the “reticulate” package to R environment.</p>
 <pre class="r"><code>library(reticulate)</code></pre>
 </div>

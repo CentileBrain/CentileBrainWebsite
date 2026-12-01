@@ -1,34 +1,127 @@
 @import '../Explore/explore.css';
 
-.MuiAccordion-root {
+.site-faq-row.MuiAccordion-root {
+    position: relative;
+    isolation: isolate;
     background-color: transparent !important;
     box-shadow: none !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
     margin: 0 !important;
+    transition: none;
 }
 
-.MuiAccordion-root:before {
-    display: none !important; 
+.site-faq-row.MuiAccordion-root::before {
+    display: none !important;
 }
 
-.MuiAccordion-root:last-child {
+.site-faq-row.MuiAccordion-root:last-child {
     border-bottom: none;
 }
 
-.MuiAccordionSummary-root {
+.site-faq-row.MuiAccordion-root::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--site-hover-tint), #f7faff);
+    box-shadow: inset 3px 0 0 var(--site-hover-line);
+    opacity: 0;
+    pointer-events: none;
+    content: '';
+}
+
+.site-faq-row.MuiAccordion-root.Mui-expanded::after,
+.site-faq-row.MuiAccordion-root:focus-within::after {
+    opacity: 1;
+}
+
+.site-faq-row .MuiAccordionSummary-root {
     padding: 0 32px !important;
     min-height: 88px !important;
     border-radius: 8px;
+    transition: none;
 }
 
-.MuiAccordionSummary-content {
+.site-faq-row .MuiAccordionSummary-root.Mui-focusVisible {
+    background-color: transparent;
+    outline: 2px solid var(--site-focus);
+    outline-offset: -3px;
+}
+
+.site-faq-row .MuiAccordionSummary-content {
     margin: 24px 0 !important;
+    transition: none;
 }
 
-.MuiAccordionSummary-expandIcon {
-    color: #659bdf !important; 
+.site-faq-row .MuiAccordionSummary-expandIcon {
+    color: #659bdf !important;
+    transition: none;
 }
 
-.MuiAccordionDetails-root {
+.site-faq-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 0fr;
+    visibility: hidden;
+}
+
+.site-faq-row.Mui-expanded .site-faq-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.site-faq-panel > [role='region'] {
+    min-height: 0;
+    overflow: hidden;
+    overflow: clip;
+}
+
+.site-faq-row .MuiAccordionDetails-root {
     padding: 16px 32px 48px 32px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .site-faq-row.MuiAccordion-root:hover::after {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-faq-row.MuiAccordion-root::after {
+        transform: scaleX(0.985);
+        transition: opacity var(--site-card-motion),
+            transform var(--site-card-motion);
+    }
+
+    .site-faq-row.MuiAccordion-root:is(.Mui-expanded, :focus-within)::after {
+        transform: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .site-faq-row.MuiAccordion-root:hover::after {
+            transform: none;
+        }
+    }
+
+    .site-faq-panel {
+        --faq-close-duration: 180ms;
+        transition: grid-template-rows var(--faq-close-duration) var(--menu-ease),
+            visibility 0s linear var(--faq-close-duration);
+    }
+
+    .site-faq-row.Mui-expanded .site-faq-panel {
+        transition: grid-template-rows var(--menu-open-duration) var(--menu-ease);
+    }
+
+    .site-faq-row.Mui-expanded .site-faq-panel:focus-within {
+        transition: none;
+    }
+
+    .site-faq-row .MuiAccordionSummary-expandIcon {
+        transition: transform 160ms var(--motion-ease);
+    }
+
+    .site-faq-row .MuiAccordionSummary-expandIcon.Mui-expanded {
+        transition: transform var(--menu-icon-duration) var(--menu-ease);
+    }
 }

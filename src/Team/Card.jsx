@@ -1,37 +1,73 @@
 import './card-style.css';
-import React from 'react';
 
-export default function Card({ imgsrc, name, title, className }) {
-    const cardClass = `card text-center site-hover-card ${className || ''}`; // merge classes
+import OpenInNewIcon from '@material-ui/icons/OpenInNew';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
-    if (!imgsrc) {
-        return (
-            <div className={cardClass}>
-                <div className="overflow">
-                    <img
-                        src={imgsrc}
-                        alt="team member"
-                        className="enlarge-hover.card-img-top"
-                        style={{ display: 'none' }}
-                    />
-                </div>
-                <div className="card-body text-dark" style={{ display: 'none' }}>
-                    <h4 className="card-title">{name}</h4>
-                    <p className="card-text text-secondary">{title}</p>
-                </div>
-            </div>
-        );
-    }
+export default function Card({ path, profileUrl, photo, name, title, eager }) {
+    const [failedPhoto, setFailedPhoto] = useState(null);
+    const showPortrait = photo && photo !== failedPhoto;
+    const parts = name
+        .replace(/^Dr\.\s+/, '')
+        .trim()
+        .split(/\s+/);
+    const initials = [parts[0], parts.length > 1 ? parts[parts.length - 1] : '']
+        .map(part => part.charAt(0))
+        .join('')
+        .toUpperCase();
+    const ProfileLink = profileUrl ? 'a' : Link;
+    const destination = profileUrl ? { href: profileUrl } : { to: path };
+    const hasProfile = Boolean(profileUrl || path);
+    const Wrapper = hasProfile ? ProfileLink : 'article';
+    const profileProps = hasProfile
+        ? {
+              ...destination,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              'aria-label': `${name}, ${title} (opens in a new tab)`,
+          }
+        : {};
 
     return (
-        <div className={cardClass}>
-            <div className="overflow">
-                <img src={imgsrc} alt="team member" className="card-img-top site-hover-media" />
+        <Wrapper
+            {...profileProps}
+            className={hasProfile ? 'team-card site-hover-card' : 'team-card'}
+        >
+            <div className="team-portrait" aria-hidden="true">
+                <div className="team-portrait-reveal" data-scroll-reveal="">
+                    {showPortrait ? (
+                        <img
+                            src={photo}
+                            alt=""
+                            loading={eager ? 'eager' : 'lazy'}
+                            decoding="async"
+                            onError={() => setFailedPhoto(photo)}
+                        />
+                    ) : (
+                        <span className="team-portrait-fallback">{initials}</span>
+                    )}
+                </div>
             </div>
-            <div className="card-body text-dark">
-                <h4 className="card-title">{name}</h4>
-                <p className="card-text text-secondary">{title}</p>
+            <div className="team-card-details">
+                <div
+                    className={
+                        hasProfile
+                            ? 'team-card-copy site-card-caption'
+                            : 'team-card-copy'
+                    }
+                >
+                    <h2>{name}</h2>
+                    <p>{title}</p>
+                </div>
+                {hasProfile && (
+                    <span
+                        className="team-card-action site-card-action"
+                        aria-hidden="true"
+                    >
+                        <OpenInNewIcon fontSize="small" />
+                    </span>
+                )}
             </div>
-        </div>
+        </Wrapper>
     );
 }

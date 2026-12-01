@@ -1,0 +1,83 @@
+:root {
+    --site-selection-motion: 200ms cubic-bezier(0.22, 0.68, 0.32, 1);
+    --site-control-press: 75ms ease-out;
+    --site-control-release: 180ms cubic-bezier(0.22, 0.68, 0.32, 1);
+    --site-pressed-filter: brightness(0.88);
+}
+
+:root
+    :is(
+        button,
+        input:is([type='button'], [type='submit'], [type='reset']),
+        [role='button'],
+        [role='tab'],
+        [role='option'],
+        .MuiButtonBase-root,
+        label:has(> .MuiSwitch-root),
+        .header .ant-menu-item > a,
+        .tool-navigation > a,
+        .tool-section-navigation > a,
+        .home-footer-links a,
+        .site-loading a,
+        .home-slide-link,
+        .home-footer-map-link,
+        .team-card,
+        .tool-data-link,
+        .modebar-btn
+    ):not(.MuiSwitch-switchBase) {
+    --site-control-transition: filter
+            var(--site-control-filter-motion, var(--site-control-release)),
+        background-color var(--site-selection-motion),
+        border-color var(--site-selection-motion), color var(--site-selection-motion),
+        box-shadow var(--site-selection-motion),
+        transform var(--site-hover-motion, var(--site-selection-motion));
+    transition: var(--site-control-transition);
+}
+
+:root
+    :is(
+        button,
+        input:is([type='button'], [type='submit'], [type='reset']),
+        [role='button'],
+        [role='tab'],
+        [role='option'],
+        .MuiButtonBase-root,
+        label:has(> .MuiSwitch-root),
+        .header .ant-menu-item > a,
+        .tool-navigation > a,
+        .tool-section-navigation > a,
+        .home-footer-links a,
+        .site-loading a,
+        .home-slide-link,
+        .home-footer-map-link,
+        .team-card,
+        .tool-data-link,
+        .modebar-btn
+    ):active:not(
+        :where(
+                :disabled,
+                [aria-disabled='true'],
+                [aria-hidden='true'],
+                .Mui-disabled,
+                .MuiSwitch-switchBase,
+                .site-hover-card,
+                .home-slide-link,
+                .vault-image-trigger,
+                label:has(> .MuiSwitch-root input:disabled)
+            )
+    ) {
+    --site-control-filter-motion: var(--site-control-press);
+    filter: var(--site-pressed-filter);
+}
+
+.MuiTouchRipple-root {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --site-selection-motion: 0ms;
+        --site-control-press: 0ms;
+        --site-control-release: 0ms;
+    }
+}

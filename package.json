@@ -4,16 +4,9 @@
         "@material-ui/core": "^4.11.4",
         "@material-ui/icons": "^4.11.2",
         "@material-ui/lab": "^4.0.0-alpha.58",
-        "@material/form-field": "^11.0.0",
-        "@material/react-button": "^0.15.0",
-        "@material/textfield": "^11.0.0",
         "antd": "^2.13.10",
         "bootstrap": "^5.1.2",
-        "enquire-js": "^0.1.0",
-        "enquire.js": "^2.1.6",
         "express": "^4.17.1",
-        "node-fetch": "^3.3.2",
-        "octokit": "^3.1.0",
         "pako": "1.0.11",
         "plotly.js": "^2.8.1",
         "prop-types": "^15.6.0",
@@ -21,24 +14,12 @@
         "rc-scroll-anim": "^2.0.2",
         "rc-tween-one": "^1.5.5",
         "react": "^16.1.1",
-        "react-copy-to-clipboard": "^5.0.4",
         "react-document-title": "^2.0.3",
         "react-dom": "16.14.0",
         "react-github-button": "^0.1.11",
-        "react-helmet": "^6.1.0",
-        "react-html-parser": "^2.0.2",
-        "react-iframe": "^1.8.0",
-        "react-pdf": "^5.7.2",
-        "react-plotly.js": "^2.5.1",
         "react-router": "5.2.1",
         "react-router-dom": "5.3.0",
-        "react-syntax-highlighter": "^15.4.4",
-        "react-transition-group": "^4.4.5",
-        "react-widgets": "^5.5.1",
-        "request": "^2.88.2",
-        "sass": "^1.43.4",
-        "src": "^1.1.2",
-        "uuid": "^8.3.2"
+        "react-transition-group": "^4.4.5"
     },
     "devDependencies": {
         "@types/react-router-dom": "^5.3.3",
@@ -50,7 +31,6 @@
         "babel-runtime": "^6.26.0",
         "dora": "^0.4.5",
         "dora-plugin-webpack": "^1.0.0",
-        "emailjs-com": "^3.2.0",
         "eslint": "^8.51.0",
         "eslint-config-airbnb": "^19.0.4",
         "eslint-plugin-import": "^2.28.1",
@@ -61,10 +41,11 @@
         "gh-pages": "^1.1.0",
         "husky": "^4.2.5",
         "lint-staged": "^10.2.11",
-        "node-sass": "^6.0.1",
         "pre-commit": "^1.2.2",
         "prettier": "^2.0.5",
-        "redbox-react": "^1.5.0"
+        "redbox-react": "^1.5.0",
+        "terser": "4.8.1",
+        "webpack": "4.47.0"
     },
     "entry": {
         "index": "./index.js"
@@ -74,7 +55,7 @@
     ],
     "private": true,
     "scripts": {
-        "build": "atool-build && npm run prepare:curves -- dist/curves && cp index.html dist && cp CNAME dist && cp Centilebrain_favicon.jpg dist",
+        "build": "atool-build && terser dist/index.js --compress --mangle --comments some -o dist/index.js && npm run prepare:curves -- dist/curves && mkdir -p dist/src/Home/data && cp src/Home/data/background.png src/Home/data/home-trajectories-hd.webp dist/src/Home/data/ && cp index.html CNAME Centilebrain_favicon.jpg Centilebrain_favicon.png dist/",
         "check": "npm run prettier-check && npm run eslint-check",
         "deploy": "rm -rf dist && npm run build && node ./deploy.js",
         "eslint-check": "eslint --no-error-on-unmatched-pattern \"src/**/*.{js,jsx}\"",
@@ -86,7 +67,8 @@
         "prepare:curves": "node scripts/prepare-curves.js",
         "prestart": "npm run prepare:curves",
         "start": "dora --plugins webpack",
-        "test": "node tests/site-regression.js"
+        "test": "node tests/site-regression.js",
+        "test:preload:fixture": "node tests/preload-fixture-server.js"
     },
     "proxy": "https://raw.githubusercontent.com"
 }

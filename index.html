@@ -10,14 +10,118 @@
         <!-- <meta http-equiv="Content-Security-Policy" content="script-src-elem 'self' https://clustrmaps.com;"> -->
         <title>CentileBrain</title>
         <link rel="preconnect" href="https://centilebrain-app.shinyapps.io" />
-        <link rel="stylesheet" href="index.css" />
-        <link rel="icon" type="image/jpeg" href="Centilebrain_favicon.jpg" />
-        <link rel="apple-touch-icon" href="Centilebrain_favicon.jpg" />
+        <link rel="preload" as="style" href="index.css" />
+        <link
+            rel="stylesheet"
+            href="index.css"
+            id="site-styles-bundle"
+            media="print"
+            onload="this.media = 'all'"
+            onerror="this.setAttribute('data-load-error', '')"
+        />
+        <link rel="icon" type="image/png" sizes="180x180" href="Centilebrain_favicon.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="Centilebrain_favicon.png" />
+        <link
+            rel="preload"
+            as="image"
+            href="src/Home/data/home-trajectories-hd.webp"
+            id="site-hero-preload"
+            fetchpriority="low"
+            media="not all"
+        />
+        <script>
+            if (!location.hash || /^#\/?(?:\?|$)/.test(location.hash)) {
+                document.getElementById('site-hero-preload').media = 'all';
+            }
+        </script>
+        <style>
+            :root { --home-hero-image: url('src/Home/data/home-trajectories-hd.webp'); }
+            body { margin: 0; }
+            #root[data-opening] { visibility: hidden; }
+
+            #site-startup-recovery {
+                margin: 16px;
+                color: #1e3444;
+                font: 16px/1.5 system-ui, sans-serif;
+            }
+
+            #site-startup-recovery p { margin: 0 0 4px; }
+        </style>
     </head>
     <body>
-        <div id="root"></div>
+        <div id="site-startup-recovery" hidden>
+            <p role="status"></p>
+            <a href="" id="site-startup-retry">Reload page</a>
+        </div>
+        <div id="root" data-opening aria-hidden="true" inert></div>
+        <noscript><p>CentileBrain requires JavaScript.</p></noscript>
 
-        <script src="common.js"></script>
-        <script src="index.js"></script>
+        <script src="common.js" defer id="site-common-bundle" onerror="this.setAttribute('data-load-error', '')"></script>
+        <script src="index.js" defer id="site-main-bundle" onerror="this.setAttribute('data-load-error', '')"></script>
+        <script id="site-startup-script">
+            (function () {
+                const root = document.getElementById('root');
+                const styles = document.getElementById('site-styles-bundle');
+                const common = document.getElementById('site-common-bundle');
+                const main = document.getElementById('site-main-bundle');
+                const recovery = document.getElementById('site-startup-recovery');
+                const status = recovery.querySelector('[role="status"]');
+                const retry = document.getElementById('site-startup-retry');
+                let mounted = false;
+                let settled = false;
+
+                function showRecovery(message) {
+                    status.textContent = message;
+                    recovery.hidden = false;
+                }
+
+                const timer = window.setTimeout(function () {
+                    showRecovery('CentileBrain is taking longer than usual.');
+                }, 8000);
+
+                function fail() {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    showRecovery('CentileBrain could not open.');
+                }
+
+                function openSite() {
+                    if (settled || !mounted || styles.media !== 'all') return;
+                    settled = true;
+                    window.clearTimeout(timer);
+                    recovery.hidden = true;
+                    root.removeAttribute('data-opening');
+                    root.removeAttribute('aria-hidden');
+                    root.removeAttribute('inert');
+
+                    const event = document.createEvent('Event');
+                    event.initEvent('centilebrain:preload-start', false, false);
+                    window.dispatchEvent(event);
+                }
+
+                [styles, common, main].forEach(function (asset) {
+                    asset.addEventListener('error', fail);
+                    if (asset.hasAttribute('data-load-error')) fail();
+                });
+
+                styles.addEventListener('load', function () {
+                    styles.media = 'all';
+                    openSite();
+                });
+                retry.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    window.location.reload();
+                });
+                main.addEventListener('load', function () {
+                    if (!root.firstElementChild) {
+                        fail();
+                        return;
+                    }
+                    mounted = true;
+                    openSite();
+                });
+            }());
+        </script>
     </body>
 </html>

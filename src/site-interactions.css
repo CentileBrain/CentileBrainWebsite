@@ -1,19 +1,21 @@
 :root {
-    --site-hover-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --site-hover-motion: 220ms var(--site-hover-ease);
+    --site-hover-motion: 160ms var(--motion-ease);
     --site-hover-tint: #edf4fb;
     --site-hover-ink: #17476e;
     --site-hover-line: #9ebbd5;
     --site-focus: #4179ad;
     --site-hover-shift: -1px;
-    --site-hover-shadow: 0 3px 10px rgba(0, 21, 41, 0.08), 0 16px 34px -16px rgba(0, 21, 41, 0.25);
+    --site-hover-shadow: 0 3px 10px rgba(0, 21, 41, 0.08),
+        0 16px 34px -16px rgba(0, 21, 41, 0.25);
     --site-media-scale: 1.025;
     --site-icon-scale: 1.07;
+    --site-card-motion: 260ms cubic-bezier(0.2, 0.7, 0.25, 1);
 }
 
 :where(#root) a[href] {
     text-underline-offset: 0.18em;
-    transition: color var(--site-hover-motion), text-decoration-color var(--site-hover-motion);
+    transition: color var(--site-hover-motion),
+        text-decoration-color var(--site-hover-motion);
 }
 
 :where(#root) a[href]:focus-visible,
@@ -23,83 +25,203 @@
     outline-offset: 2px;
 }
 
-#header .ant-menu-item {
-    transition: background-color var(--site-hover-motion), border-color var(--site-hover-motion),
-        color var(--site-hover-motion);
+#header #menu .ant-menu-horizontal > .ant-menu-item {
+    border-color: transparent;
 }
 
 #header .ant-menu-item a {
-    transition: transform var(--site-hover-motion);
+    position: relative;
+    display: block;
+    isolation: isolate;
+    color: inherit;
+    text-decoration: none;
+    transition: var(--site-control-transition);
+}
+
+#header .ant-menu-horizontal .ant-menu-item a::before {
+    position: absolute;
+    z-index: -1;
+    inset: 10px -12px;
+    width: auto;
+    height: auto;
+    border-radius: 9px;
+    background: var(--site-hover-tint);
+    box-shadow: inset 0 0 0 1px #cadbeb;
+    opacity: 0;
+    transform: scale(0.93);
+    transition: opacity var(--site-selection-motion),
+        transform var(--site-selection-motion);
+    pointer-events: none;
+    content: '';
+}
+
+#header .ant-menu-item-selected a,
+#header #menu .ant-menu-item-selected a {
+    color: #173f64;
+}
+
+#header .ant-menu-horizontal .ant-menu-item-selected a::before,
+#header .ant-menu-horizontal .ant-menu-item a:focus-visible::before {
+    opacity: 1;
+    transform: none;
 }
 
 #header .ant-menu-item a:focus-visible {
     outline-offset: -4px;
 }
 
-.site-hover-card,
-.site-hover-card.MuiCard-root,
+#header > .ant-menu-inline {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: calc(100vh - 76px);
+    max-height: calc(100dvh - 76px);
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #d9e5f0;
+    border-radius: 14px;
+    box-shadow: 0 16px 36px -14px #00152955;
+}
+
+#header > .ant-menu-inline .ant-menu-item {
+    border-radius: 8px;
+}
+
+.nav-phone-glyph,
+.nav-phone-glyph::before,
+.nav-phone-glyph::after {
+    position: absolute;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: #24445f;
+}
+
+.nav-phone-glyph {
+    top: 21px;
+    left: 13px;
+    transition: background-color var(--site-hover-motion);
+}
+
+.nav-phone-glyph::before,
+.nav-phone-glyph::after {
+    top: 0;
+    left: 0;
+    transition: transform var(--site-hover-motion);
+    content: '';
+}
+
+.nav-phone-glyph::before {
+    transform: translateY(-6px);
+}
+.nav-phone-glyph::after {
+    transform: translateY(6px);
+}
+.nav-phone-icon[aria-expanded='true'] .nav-phone-glyph {
+    background-color: transparent;
+}
+.nav-phone-icon[aria-expanded='true'] .nav-phone-glyph::before {
+    transform: rotate(45deg);
+}
+.nav-phone-icon[aria-expanded='true'] .nav-phone-glyph::after {
+    transform: rotate(-45deg);
+}
+
 .polished-card {
-    transition: box-shadow var(--site-hover-motion);
+    overflow: hidden;
+    border: 1px solid #dfe8ef;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 28px -24px #00152960;
+}
+
+.site-hover-card {
+    --card-accent: #5a8fbb;
+    --card-light: 0;
+    --card-accent-width: 0.36;
+    --card-caption-offset: 0px;
+    --card-action-offset: 0px;
+    --card-action-scale: 1;
+    --card-media-scale: 1;
+    position: relative;
+}
+
+.site-hover-card::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: 24px;
+    border-radius: inherit;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    background: linear-gradient(180deg, #b9d6ef57, transparent);
+    box-shadow: inset 0 1px 0 #79a9cf88;
+    opacity: var(--card-light);
+    pointer-events: none;
+    transition: opacity var(--site-card-motion);
+    content: '';
+}
+
+.site-hover-card::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0 auto auto 20px;
+    width: 56px;
+    height: 2px;
+    border-radius: 0 0 3px 3px;
+    background: var(--card-accent);
+    opacity: var(--card-light);
+    transform: scaleX(var(--card-accent-width));
+    transform-origin: left;
+    pointer-events: none;
+    transition: opacity var(--site-card-motion), transform var(--site-card-motion);
+    content: '';
+}
+
+.site-hover-card:is(:focus-visible, :has(:focus-visible)) {
+    --card-light: 1;
+    --card-accent-width: 1;
+    --card-caption-offset: 4px;
+    --card-action-offset: -2px;
 }
 
 .site-hover-media {
-    transition: transform var(--site-hover-motion);
+    transform: scale(var(--card-media-scale));
+    transition: transform var(--site-card-motion);
 }
 
-.site-hover-card .MuiCardActionArea-focusHighlight {
-    background-color: var(--site-hover-ink);
-    transition: opacity var(--site-hover-motion);
+.site-card-caption {
+    display: block;
+    transform: translateX(var(--card-caption-offset));
+    transition: transform var(--site-card-motion);
 }
 
-.publication-item {
-    transition: background-color var(--site-hover-motion), box-shadow var(--site-hover-motion);
-}
-
-.explore-root .MuiAccordionSummary-root {
-    transition: min-height var(--site-hover-motion), background-color var(--site-hover-motion),
-        box-shadow var(--site-hover-motion);
-}
-
-.explore-root .MuiAccordionSummary-expandIcon {
-    transition: transform var(--site-hover-motion);
-}
-
-.site-hover-card:focus-within {
-    box-shadow: var(--site-hover-shadow);
-}
-
-.publication-item:focus-within,
-.explore-root .MuiAccordionSummary-root.Mui-focusVisible {
-    background-color: var(--site-hover-tint);
-    box-shadow: inset 3px 0 0 var(--site-hover-line);
+.site-card-action {
+    transform: translateY(var(--card-action-offset)) scale(var(--card-action-scale));
+    transition: transform var(--site-card-motion);
 }
 
 @media (hover: hover) and (pointer: fine) {
-    #header .ant-menu-item:hover {
-        background-color: var(--site-hover-tint);
+    #header .ant-menu-item:hover a {
         color: var(--site-hover-ink);
     }
 
-    #header .ant-menu-item:hover a {
-        transform: translateY(var(--site-hover-shift));
+    #header .ant-menu-horizontal .ant-menu-item:hover a::before {
+        opacity: 1;
+        transform: none;
     }
 
     .site-hover-card:hover {
-        box-shadow: var(--site-hover-shadow);
-    }
-
-    .site-hover-card:hover .site-hover-media {
-        transform: translateY(var(--site-hover-shift)) scale(var(--site-media-scale));
-    }
-
-    .polished-card:hover {
-        box-shadow: var(--site-hover-shadow);
-    }
-
-    .publication-item:hover,
-    .explore-root .MuiAccordionSummary-root:hover {
-        background-color: var(--site-hover-tint);
-        box-shadow: inset 3px 0 0 var(--site-hover-line);
+        --card-light: 1;
+        --card-accent-width: 1;
+        --card-caption-offset: 4px;
+        --card-action-offset: -2px;
+        --card-media-scale: var(--site-media-scale);
     }
 
     .tool-document a[href]:hover,
@@ -113,16 +235,26 @@
     }
 }
 
+.site-hover-card:active {
+    --card-light: 0.9;
+    --card-accent-width: 0.8;
+    --card-action-offset: 0px;
+    --card-action-scale: 0.94;
+}
+
 @media (prefers-reduced-motion: reduce) {
     :root {
         --site-hover-motion: 0ms;
         --site-hover-shift: 0px;
         --site-media-scale: 1;
         --site-icon-scale: 1;
+        --site-card-motion: 0ms;
     }
 
-    #header .nav-animate-enter {
-        animation: none;
-        opacity: 1;
+    .site-hover-card::before,
+    .site-hover-media,
+    .site-card-caption,
+    .site-card-action {
+        transform: none;
     }
 }

@@ -1,0 +1,251 @@
+.home-hero {
+    position: relative;
+    display: grid;
+    min-height: clamp(520px, 78vh, 740px);
+    align-items: center;
+    padding: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: radial-gradient(
+        ellipse at 74% 40%,
+        #153852 0%,
+        #0a2238 45%,
+        #071827 78%
+    );
+    color: #f5faff;
+}
+
+.home-hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background-image: linear-gradient(#b6d6ee12 1px, transparent 1px),
+        linear-gradient(90deg, #b6d6ee12 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(
+        ellipse at 70% 42%,
+        #000 4%,
+        transparent 76%
+    );
+    mask-image: radial-gradient(ellipse at 70% 42%, #000 4%, transparent 76%);
+    pointer-events: none;
+    content: '';
+}
+
+.home-hero-inner {
+    display: grid;
+    grid-template-columns: clamp(18rem, 30vw, 27rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(24px, 3vw, 48px);
+    width: min(1480px, calc(100% - clamp(28px, 5vw, 96px)));
+    margin: 0 auto;
+    padding: clamp(44px, 7.5vh, 88px) 0;
+}
+
+.home-hero-copy h1 {
+    margin: 0 0 clamp(12px, 1.5vw, 22px);
+    color: inherit;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: clamp(2.125rem, 4.9vw, 4.75rem);
+    font-weight: 680;
+    letter-spacing: -0.065em;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+}
+
+.home-hero-copy p {
+    max-width: 42ch;
+    margin: 0;
+    padding-left: 18px;
+    border-left: 2px solid #78bde3;
+    color: #c2d6e8;
+    font-size: clamp(1.125rem, 1rem + 0.55vw, 1.4375rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+}
+
+.home-hero-copy strong {
+    color: #eef8ff;
+    font-weight: 650;
+}
+
+.home-hero-visual {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    padding: clamp(10px, 1.6vw, 24px);
+    isolation: isolate;
+}
+
+.home-hero-sweep-anchor {
+    position: absolute;
+    inset-inline: 0;
+    top: clamp(20px, 16%, 72px);
+    height: 1px;
+    pointer-events: none;
+}
+
+.home-hero-illumination {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(
+        ellipse closest-side at 63% 44%,
+        #5cb8ed32,
+        transparent
+    );
+    pointer-events: none;
+}
+
+.home-hero-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1015 / 550;
+}
+
+.home-hero-photo {
+    position: absolute;
+    inset: 0;
+}
+
+.home-hero-artwork {
+    position: absolute;
+    inset: 0;
+    background: var(--home-hero-image) center / cover no-repeat;
+    clip-path: polygon(0 64%, 47% 11%, 100% 0, 100% 100%, 0 100%);
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        transparent,
+        #000 14% 88%,
+        transparent 96%
+    );
+    mask-image: linear-gradient(90deg, transparent, #000 14% 88%, transparent 96%);
+    mix-blend-mode: screen;
+}
+
+@supports (mask-composite: intersect) {
+    .home-hero-artwork {
+        clip-path: none;
+        mask-image: linear-gradient(144deg, transparent 27%, #000 43%),
+            linear-gradient(90deg, transparent, #000 14% 88%, transparent 96%),
+            linear-gradient(0deg, transparent, #000 9%, #000 94%, transparent);
+        mask-composite: intersect;
+    }
+}
+
+@media (max-width: 800px) {
+    .home-hero {
+        min-height: 0;
+    }
+
+    .home-hero-inner {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 720px;
+        padding: clamp(40px, 9vw, 68px) 0 clamp(36px, 8vw, 60px);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .home-hero::before {
+        animation: hero-atmosphere-in 1100ms var(--motion-ease) backwards;
+    }
+
+    .home-hero-copy h1 {
+        animation: page-arrival 260ms var(--motion-ease) backwards;
+    }
+
+    .home-hero-copy p {
+        animation: page-arrival 240ms var(--motion-ease) 32ms backwards;
+    }
+
+    .home-hero-illumination {
+        animation: hero-illumination 900ms var(--motion-ease) 120ms backwards;
+    }
+
+    .home-hero-visual[data-sweep='visible'] {
+        --hero-sweep-position: 50%;
+        --hero-sweep-duration: 860ms;
+    }
+
+    .home-hero-visual[data-sweep='leaving'] {
+        --hero-sweep-position: 0%;
+        --hero-sweep-duration: 480ms;
+    }
+
+    .home-hero-photo {
+        /* Move one soft-edged band rightward to reveal, then clear, along the trajectories. */
+        --hero-sweep-mask: linear-gradient(
+                63deg,
+                transparent 29%,
+                #000 35%,
+                #000 65%,
+                transparent 71%
+            )
+            var(--hero-sweep-position, 100%) 50% / 450% 100% no-repeat;
+        -webkit-mask: var(--hero-sweep-mask);
+        mask: var(--hero-sweep-mask);
+        transition: -webkit-mask-position var(--hero-sweep-duration, 0ms)
+                var(--menu-ease),
+            mask-position var(--hero-sweep-duration, 0ms) var(--menu-ease);
+    }
+
+    .home-hero-artwork::after {
+        position: absolute;
+        inset: 0;
+        --hero-light-mask: linear-gradient(
+            63deg,
+            transparent 41%,
+            #000 50%,
+            transparent 59%
+        );
+        -webkit-mask: var(--hero-light-mask) 100% 50% / 300% 100% no-repeat;
+        mask: var(--hero-light-mask) 100% 50% / 300% 100% no-repeat;
+        background: inherit;
+        filter: brightness(1.55);
+        mix-blend-mode: screen;
+        opacity: 0;
+        transition: opacity 180ms ease, mask-position 0ms 180ms;
+        content: '';
+    }
+
+    .home-hero-visual[data-hovered] .home-hero-artwork::after {
+        -webkit-mask-position: 0% 50%;
+        mask-position: 0% 50%;
+        opacity: 0.38;
+        transition: opacity 180ms ease, mask-position 940ms var(--menu-ease);
+    }
+
+    @media (any-hover: hover) and (any-pointer: fine) {
+        .home-hero-stage {
+            transform: perspective(900px)
+                translate(var(--hero-pan-x, 0px), var(--hero-pan-y, 0px))
+                rotateX(var(--hero-tilt-x, 0deg)) rotateY(var(--hero-tilt-y, 0deg));
+            transition: transform 320ms var(--motion-ease);
+        }
+    }
+}
+
+@keyframes hero-atmosphere-in {
+    from {
+        opacity: 0.25;
+        transform: scale(1.035);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes hero-illumination {
+    from {
+        transform: scale(0.75);
+        opacity: 0;
+    }
+    64% {
+        opacity: 1;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}

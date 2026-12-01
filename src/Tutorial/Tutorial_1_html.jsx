@@ -1,16 +1,14 @@
-import React, { Component } from 'react';
+import React from 'react';
 const __html = require('./tutorial1.html.js');
 const template = { __html: __html };
 
-class Tutorial_1_html extends Component {
-    render() {
-        return (
-            <div className="screen-share">
-                <span dangerouslySetInnerHTML={template} />
-            </div>
-        );
-    }
+function Tutorial1Html() {
+    return (
+        <div className="screen-share">
+            <span dangerouslySetInnerHTML={template} />
+        </div>
+    );
 }
-export default Tutorial_1_html;
+export default Tutorial1Html;
 
 //test

@@ -1,12 +1,27 @@
 import { Col, Menu, Row } from 'antd';
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, withRouter } from 'react-router-dom';
 
 const MENU_ITEMS = [
     { key: 'home', label: 'Home', path: '/' },
-    { key: 'explore', label: 'Explore CentileBrain', path: '/explore' },
-    { key: 'model_repository', label: 'CentileBrain Models', path: '/model' },
-    { key: 'brainAge', label: 'BrainAGE Models', path: '/brainAge_developmental' },
+    {
+        key: 'explore',
+        label: 'Explore CentileBrain',
+        path: '/explore',
+        related: ['/explore2'],
+    },
+    {
+        key: 'model_repository',
+        label: 'CentileBrain Models',
+        path: '/model',
+        related: ['/model2', '/tutorial', '/tutorial2', '/tutorial3'],
+    },
+    {
+        key: 'brainAge',
+        label: 'BrainAGE Models',
+        path: '/brainAge_developmental',
+        related: ['/brainAge_global', '/brainAge_network', '/tutorial4'],
+    },
     { key: 'faq', label: 'FAQ', path: '/faq' },
     { key: 'eHarmonize', label: 'eHarmonize', path: '/eHarmonize', newTab: true },
     { key: 'publications', label: 'Publications', path: '/publications' },
@@ -20,7 +35,6 @@ class Header extends React.Component {
         this.state = {
             menuMode: 'horizontal',
             showMobileMenu: false,
-            firstLoad: !sessionStorage.getItem('centileBrainHeaderShown'),
         };
         this.mobileMenuButton = React.createRef();
         this.toggleMobileMenu = this.toggleMobileMenu.bind(this);
@@ -33,9 +47,14 @@ class Header extends React.Component {
         this.menuMedia = window.matchMedia('screen and (max-width:1200px)');
         this.updateMenuMode(this.menuMedia);
         this.menuMedia.addListener(this.updateMenuMode);
+    }
 
-        if (this.state.firstLoad) {
-            sessionStorage.setItem('centileBrainHeaderShown', 'true');
+    componentDidUpdate(previousProps) {
+        if (
+            this.state.showMobileMenu &&
+            previousProps.location.pathname !== this.props.location.pathname
+        ) {
+            this.collapseMobileMenu();
         }
     }
 
@@ -66,86 +85,59 @@ class Header extends React.Component {
     }
 
     render() {
-        const { menuMode, showMobileMenu, firstLoad } = this.state;
-
-        const headerStyles = `
-            @keyframes fadeInSlideRight {
-                0% {
-                    opacity: 0;
-                    transform: translateX(-20px);
-                }
-                100% {
-                    opacity: 1;
-                    transform: translateX(0);
-                }
-            }
-            
-            .ant-menu-item a, 
-            .ant-menu-item a:hover,
-            .ant-menu-item a:visited,
-            .ant-menu-item span {
-                text-decoration: none !important;
-                color: inherit !important; 
-            }
-
-            .nav-animate-enter {
-                animation: fadeInSlideRight 0.8s ease-out forwards;
-                opacity: 0;
-            }
-        `;
+        const { menuMode, showMobileMenu } = this.state;
+        const { pathname } = this.props.location;
+        const currentItem = MENU_ITEMS.find(
+            ({ path, related = [] }) =>
+                path === pathname || related.includes(pathname)
+        );
 
         const menu = (
             <Menu
                 mode={menuMode}
                 id="nav"
                 key="nav"
+                selectedKeys={currentItem ? [currentItem.key] : []}
                 onClick={this.collapseMobileMenu}
                 style={{ borderBottom: 'none' }}
             >
-                {MENU_ITEMS.map((item, index) => {
-                    const shouldAnimate = firstLoad && menuMode === 'horizontal';
-                    
-                    const animationStyle = shouldAnimate
-                        ? { animationDelay: `${index * 0.1}s` }
-                        : { opacity: 1 };
-
-                    const className = shouldAnimate ? 'nav-animate-enter' : '';
-
-                    const linkComponent = (
+                {MENU_ITEMS.map(item => (
+                    <Menu.Item key={item.key}>
                         <Link
                             to={item.path}
                             target={item.newTab ? '_blank' : undefined}
                             rel={item.newTab ? 'noopener noreferrer' : undefined}
-                            style={{ display: 'block', color: 'inherit' }}
+                            aria-current={
+                                item.path === pathname && !item.newTab
+                                    ? 'page'
+                                    : undefined
+                            }
                         >
                             {item.label}
                         </Link>
-                    );
-
-                    return (
-                        <Menu.Item key={item.key}>
-                            <div className={className} style={animationStyle}>
-                                {linkComponent}
-                            </div>
-                        </Menu.Item>
-                    );
-                })}
+                    </Menu.Item>
+                ))}
             </Menu>
         );
 
         return (
             <div id="header" className="header" onKeyDown={this.handleMenuKey}>
-                <style>{headerStyles}</style>
                 {menuMode === 'inline' && (
                     <button
                         type="button"
                         ref={this.mobileMenuButton}
                         className="nav-phone-icon"
-                        aria-label={showMobileMenu ? 'Close navigation menu' : 'Open navigation menu'}
+                        aria-label={
+                            showMobileMenu
+                                ? 'Close navigation menu'
+                                : 'Open navigation menu'
+                        }
                         aria-expanded={showMobileMenu}
                         aria-controls={showMobileMenu ? 'nav' : undefined}
                         onClick={this.toggleMobileMenu}
-                    />
+                    >
+                        <span className="nav-phone-glyph" aria-hidden="true" />
+                    </button>
                 )}
                 {menuMode === 'inline' && showMobileMenu && menu}
                 <Row>
@@ -175,4 +167,4 @@ class Header extends React.Component {
     }
 }
 
-export default Header;
+export default withRouter(Header);

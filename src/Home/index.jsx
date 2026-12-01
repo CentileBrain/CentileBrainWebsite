@@ -1,9 +1,8 @@
 import './static/style';
 
 import React from 'react';
-import DocumentTitle from 'react-document-title';
 
-import FeaturesPage from './FeaturesPage';
+import Features from './Features';
 import Footer from './Footer';
 import Header from './Header';
 import MainBanner from './MainBanner';
@@ -16,16 +15,14 @@ class Home extends React.PureComponent {
 
     render() {
         return (
-            <DocumentTitle title="CentileBrain">
-                <div>
-                    <Header />
-                    <div className="home-wrapper">
-                        <MainBanner />
-                        <FeaturesPage />
-                    </div>
-                    <Footer></Footer>
+            <div>
+                <Header />
+                <div className="home-wrapper">
+                    <MainBanner />
+                    <Features />
                 </div>
-            </DocumentTitle>
+                <Footer></Footer>
+            </div>
         );
     }
 }

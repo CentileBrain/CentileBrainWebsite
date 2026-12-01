@@ -23,7 +23,11 @@ export default function Footer() {
     return (
         <footer id="footer" className="home-footer dark">
             <div className="home-footer-inner">
-                <nav className="home-footer-nav" aria-label="Footer navigation">
+                <nav
+                    className="home-footer-nav"
+                    aria-label="Footer navigation"
+                    data-scroll-reveal=""
+                >
                     {footerLinkGroups.map(links => (
                         <ul className="home-footer-links" key={links[0].to}>
                             {links.map(({ to, label }) => (

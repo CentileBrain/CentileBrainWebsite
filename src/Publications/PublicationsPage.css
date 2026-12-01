@@ -3,9 +3,27 @@
 
 /* Specific styles for the Publication List */
 .publication-item {
+    position: relative;
+    isolation: isolate;
     padding: 24px;
     border-radius: 12px;
     border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+}
+
+.publication-item::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--site-hover-tint);
+    box-shadow: inset 3px 0 0 var(--site-hover-line);
+    opacity: 0;
+    pointer-events: none;
+    content: '';
+}
+
+.publication-item:focus-within::before {
+    opacity: 1;
 }
 
 .publication-item:last-child {
@@ -36,15 +54,54 @@
     padding: 6px 24px !important;
     border: 1px solid #d9d9d9 !important;
     color: #001529 !important;
-    transition: background-color var(--site-hover-motion), border-color var(--site-hover-motion),
-        box-shadow var(--site-hover-motion), transform var(--site-hover-motion) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
+    .publication-item:hover::before {
+        opacity: 1;
+    }
+
     .pub-button:hover {
         border-color: var(--site-hover-line) !important;
         background-color: var(--site-hover-tint) !important;
-        box-shadow: var(--site-hover-shadow);
-        transform: translateY(var(--site-hover-shift));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .publication-item::before {
+        transform: scaleX(0.985);
+        transition: opacity var(--site-card-motion),
+            transform var(--site-card-motion);
+    }
+
+    .publication-item:focus-within::before {
+        transform: none;
+    }
+
+    .pub-icon,
+    .pub-button .MuiButton-endIcon {
+        transition: transform 220ms var(--motion-ease);
+    }
+
+    .publication-item:focus-within .pub-icon {
+        transform: translateY(-1px) rotate(-6deg);
+    }
+
+    .pub-button:focus-visible .MuiButton-endIcon {
+        transform: translate(2px, -2px);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        .publication-item:hover::before {
+            transform: none;
+        }
+
+        .publication-item:hover .pub-icon {
+            transform: translateY(-1px) rotate(-6deg);
+        }
+
+        .pub-button:hover .MuiButton-endIcon {
+            transform: translate(2px, -2px);
+        }
     }
 }

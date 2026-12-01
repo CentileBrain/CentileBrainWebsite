@@ -4,7 +4,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 
 import Header from '../Home/Header';
-import Tutorial_2_html from './Tutorial_2_html';
+import Tutorial2Html from './Tutorial_2_html';
 
 export default function TutorialPage2() {
     return (
@@ -45,9 +45,11 @@ export default function TutorialPage2() {
                 </NavLink>
             </nav>
             <main className="tool-workspace">
-                <article className="tool-panel tool-document tool-reveal">
-                    <h1 className="tool-heading">Model Generation and Application for Cortical Thickness</h1>
-                    <Tutorial_2_html />
+                <article className="tool-panel tool-document">
+                    <h1 className="tool-heading">
+                        Model Generation and Application for Cortical Thickness
+                    </h1>
+                    <Tutorial2Html />
                 </article>
             </main>
         </div>

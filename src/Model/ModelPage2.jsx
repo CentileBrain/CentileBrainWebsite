@@ -1,8 +1,8 @@
 import React from 'react';
 
 import Header from '../Home/Header';
+import Model2Html from './model_2_html';
 import ModelNavigation from './ModelNavigation';
-import Model_2_html from './model_2_html';
 
 export default function ModelPage2() {
     return (
@@ -10,9 +10,9 @@ export default function ModelPage2() {
             <Header />
             <ModelNavigation />
             <main className="tool-workspace">
-                <article className="tool-panel tool-document tool-reveal">
+                <article className="tool-panel tool-document">
                     <h1 className="tool-heading">CentileBrain Model</h1>
-                    <Model_2_html />
+                    <Model2Html />
                 </article>
             </main>
         </div>

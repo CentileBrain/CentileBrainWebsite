@@ -1,76 +1,99 @@
-import { Button, ButtonGroup, FormControlLabel, Switch } from '@material-ui/core';
+import Button from '@material-ui/core/Button';
+import ButtonGroup from '@material-ui/core/ButtonGroup';
+import FormControlLabel from '@material-ui/core/FormControlLabel';
+import Switch from '@material-ui/core/Switch';
 import React, { useState } from 'react';
 
+import { normativeMeasures as measures, normativeUrl } from '../calculatorCatalog';
 import Header from '../Home/Header';
 import ToolCalculator from '../ToolCalculator';
 import ModelNavigation from './ModelNavigation';
 
-const measures = [
-    { id: 'volumes', label: 'Subcortical Volume', model: 'SV', host: 'centilebrain-app' },
-    { id: 'thickness', label: 'Cortical Thickness', model: 'CT', host: 'centilebrain-applications' },
-    { id: 'area', label: 'Surface Area', model: 'SA', host: 'centilebrain-app' },
-];
-
-export default function ModelPage() {
+export function useNormativeModel() {
     const [measure, setMeasure] = useState(measures[0]);
     const [female, setFemale] = useState(true);
-    const calculatorUrl = 'https://' + measure.host + '.shinyapps.io/' +
-        measure.model + '-' + (female ? 'FEMALE' : 'MALE') + '/';
+    const url = normativeUrl(measure, female ? 'female' : 'male');
+    return { measure, setMeasure, female, setFemale, url };
+}
+
+export function NormativeControls({ selection }) {
+    const { measure, setMeasure, female, setFemale } = selection;
+
+    return (
+        <div
+            className="tool-model-controls site-enter"
+            style={{ '--motion-order': 1 }}
+        >
+            <ButtonGroup
+                className="model-options"
+                style={{ '--model-segment': measures.indexOf(measure) }}
+                variant="contained"
+                aria-label="Brain measurements"
+            >
+                {measures.map(option => (
+                    <Button
+                        key={option.id}
+                        aria-pressed={measure === option}
+                        onClick={() => setMeasure(option)}
+                    >
+                        {option.label}
+                    </Button>
+                ))}
+            </ButtonGroup>
+            <div
+                className="tool-sex-options"
+                role="group"
+                aria-labelledby="model-sex-label"
+            >
+                <span className="model-sex-label" id="model-sex-label">
+                    Sex
+                </span>
+                <div className="tool-switch-options">
+                    <FormControlLabel
+                        control={
+                            <Switch
+                                checked={female}
+                                onChange={() => setFemale(true)}
+                                color="primary"
+                                name="female"
+                            />
+                        }
+                        label="Female"
+                    />
+                    <FormControlLabel
+                        control={
+                            <Switch
+                                checked={!female}
+                                onChange={() => setFemale(false)}
+                                color="primary"
+                                name="male"
+                            />
+                        }
+                        label="Male"
+                    />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default function ModelPage() {
+    const selection = useNormativeModel();
 
     return (
         <div className="tool-page">
             <Header />
 
-            <main className="tool-workspace model-workspace" aria-label="CentileBrain Models">
+            <main
+                className="tool-workspace model-workspace"
+                aria-label="CentileBrain Models"
+            >
                 <ModelNavigation />
                 <div className="model-surface">
-                    <div className="tool-model-controls">
-                        <ButtonGroup
-                            className="model-options"
-                            variant="contained"
-                            aria-label="Brain measurements"
-                        >
-                            {measures.map(option => (
-                                <Button
-                                    key={option.id}
-                                    aria-pressed={measure === option}
-                                    onClick={() => setMeasure(option)}
-                                >
-                                    {option.label}
-                                </Button>
-                            ))}
-                        </ButtonGroup>
-                        <div className="tool-sex-options" role="group" aria-labelledby="model-sex-label">
-                            <span className="model-sex-label" id="model-sex-label">Sex</span>
-                            <div className="tool-switch-options">
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            checked={female}
-                                            onChange={() => setFemale(true)}
-                                            color="primary"
-                                            name="female"
-                                        />
-                                    }
-                                    label="Female"
-                                />
-                                <FormControlLabel
-                                    control={
-                                        <Switch
-                                            checked={!female}
-                                            onChange={() => setFemale(false)}
-                                            color="primary"
-                                            name="male"
-                                        />
-                                    }
-                                    label="Male"
-                                />
-                            </div>
-                        </div>
-                    </div>
+                    <NormativeControls selection={selection} />
                     <ToolCalculator
                         title="CentileBrain model calculator"
-                        url={calculatorUrl}
+                        url={selection.url}
                         preconnect="https://centilebrain-applications.shinyapps.io"
                     />
                 </div>

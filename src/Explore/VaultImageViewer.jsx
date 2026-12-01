@@ -1,13 +1,16 @@
-import React, { useRef } from 'react';
 import Dialog from '@material-ui/core/Dialog';
+import Grow from '@material-ui/core/Grow';
 import IconButton from '@material-ui/core/IconButton';
 import useMediaQuery from '@material-ui/core/useMediaQuery';
 import CloseIcon from '@material-ui/icons/Close';
 import ZoomInIcon from '@material-ui/icons/ZoomIn';
 import ZoomOutIcon from '@material-ui/icons/ZoomOut';
+import React, { useRef } from 'react';
 
 export default function VaultImageViewer({ view, onClose, onZoom }) {
-    const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
+    const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)', {
+        noSsr: true,
+    });
 
     const zoomButton = useRef(null);
     const closeButton = useRef(null);
@@ -18,7 +21,9 @@ export default function VaultImageViewer({ view, onClose, onZoom }) {
     }
 
     const { image, open, zoomed } = view;
-    const stageClass = zoomed ? 'vault-viewer-stage vault-viewer-zoomed' : 'vault-viewer-stage';
+    const stageClass = zoomed
+        ? 'vault-viewer-stage vault-viewer-zoomed'
+        : 'vault-viewer-stage';
 
     const wrapTab = event => {
         if (event.key !== 'Tab') {
@@ -41,20 +46,33 @@ export default function VaultImageViewer({ view, onClose, onZoom }) {
             open={open}
             onClose={onClose}
             maxWidth={false}
-            transitionDuration={reduceMotion ? 0 : 220}
+            TransitionComponent={Grow}
+            transitionDuration={reduceMotion ? 0 : { enter: 290, exit: 160 }}
             BackdropProps={{ className: 'vault-viewer-backdrop' }}
-            PaperProps={{ className: 'vault-viewer', 'aria-label': image.alt, onKeyDown: wrapTab }}
+            PaperProps={{
+                className: 'vault-viewer',
+                'aria-label': image.alt,
+                onKeyDown: wrapTab,
+            }}
         >
             <div className="vault-viewer-controls">
                 <IconButton
                     ref={zoomButton}
-                    aria-label={zoomed ? 'Fit image to window' : 'View image at actual size'}
+                    className={zoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'}
+                    aria-label={
+                        zoomed ? 'Fit image to window' : 'View image at actual size'
+                    }
                     aria-pressed={zoomed}
                     onClick={onZoom}
                 >
                     {zoomed ? <ZoomOutIcon /> : <ZoomInIcon />}
                 </IconButton>
-                <IconButton ref={closeButton} aria-label="Close image" onClick={onClose} autoFocus>
+                <IconButton
+                    ref={closeButton}
+                    aria-label="Close image"
+                    onClick={onClose}
+                    autoFocus
+                >
                     <CloseIcon />
                 </IconButton>
             </div>

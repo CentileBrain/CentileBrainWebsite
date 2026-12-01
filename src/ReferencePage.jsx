@@ -1,0 +1,127 @@
+/* eslint-disable */
+import React, { useState } from 'react';
+import Header from './Home/Header';
+import LoadingBuffer, { useSlowLoad } from './LoadingBuffer';
+
+// Load the script before require.ensure so Webpack 1 never caches a failed request.
+// The successful script registers the chunk with both production and development runtimes.
+export function referencePage(chunk, load) {
+    let pending;
+    return () => {
+        if (pending) return pending;
+        pending = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            const main = document.getElementById('site-main-bundle');
+            const base = main ? main.src.split(/[?#]/)[0].replace(/[^/]*$/, '') : '';
+            let settled = false;
+            const finish = (error, page) => {
+                if (settled) return;
+                let component;
+                if (!error) {
+                    try {
+                        component = page.default || page;
+                    } catch (cause) {
+                        error = cause;
+                    }
+                }
+                settled = true;
+                window.clearTimeout(timer);
+                script.onload = script.onerror = null;
+                if (script.parentNode) script.parentNode.removeChild(script);
+                if (error) reject(error);
+                else resolve({ default: component });
+            };
+            const timer = window.setTimeout(
+                () => finish(new Error('Page download timed out')),
+                15000
+            );
+            script.async = true;
+            script.charset = 'utf-8';
+            script.src = base + chunk + '.js';
+            script.onerror = () => finish(new Error('Page download failed'));
+            script.onload = () => {
+                if (settled) return;
+                try {
+                    load(page => finish(null, page));
+                } catch (error) {
+                    finish(error);
+                }
+            };
+            try {
+                document.head.appendChild(script);
+            } catch (error) {
+                finish(error);
+            }
+        }).catch(error => {
+            pending = null;
+            throw error;
+        });
+        return pending;
+    };
+}
+
+function ReferenceFallback({ failed, retry }) {
+    const slow = useSlowLoad(!failed);
+    return (
+        <div className="tool-page">
+            <Header />
+            <main className="tool-workspace">
+                <div className="tool-panel site-reference-loading">
+                    <LoadingBuffer
+                        message={
+                            failed
+                                ? 'Unable to open this page.'
+                                : slow
+                                ? 'This page is taking longer than usual.'
+                                : 'Opening page…'
+                        }
+                        pending={!failed && !slow}
+                        skeleton
+                    >
+                        {failed && (
+                            <button type="button" onClick={retry}>
+                                Retry
+                            </button>
+                        )}
+                    </LoadingBuffer>
+                </div>
+            </main>
+        </div>
+    );
+}
+
+class ReferenceBoundary extends React.Component {
+    constructor(props) {
+        super(props);
+        this.state = { failed: false };
+    }
+
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+
+    render() {
+        return this.state.failed ? (
+            <ReferenceFallback failed retry={this.props.retry} />
+        ) : (
+            this.props.children
+        );
+    }
+}
+
+export default function ReferencePage({ page }) {
+    const [attempt, setAttempt] = useState(() => ({
+        Page: React.lazy(page),
+        id: 0,
+    }));
+    const retry = () =>
+        setAttempt(current => ({ Page: React.lazy(page), id: current.id + 1 }));
+    const Page = attempt.Page;
+    return (
+        <ReferenceBoundary key={attempt.id} retry={retry}>
+            <React.Suspense fallback={<ReferenceFallback />}>
+                <Page />
+            </React.Suspense>
+        </ReferenceBoundary>
+    );
+}

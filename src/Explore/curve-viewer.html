@@ -4,12 +4,20 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Centile curves</title>
+        <link rel="stylesheet" href="site-loading.css" />
+        <link rel="stylesheet" href="control-motion.css" />
         <style>
             body { margin: 0; color: #334e65; font: 14px system-ui, sans-serif; }
             #plot { width: 100%; height: 100vh; }
-            #feedback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+            #plot[aria-busy="true"] { visibility: hidden; }
+            #feedback {
+                position: absolute;
+                inset: 0;
+                align-content: center;
+                padding: 18px;
+                background: radial-gradient(ellipse at 50% 28%, #eaf2fa, #fff 75%);
+            }
             #feedback[hidden], #retry[hidden] { display: none; }
-            #retry { justify-self: center; font: inherit; cursor: pointer; }
         </style>
         <script defer src="plotly.min.js"></script>
         <script defer src="inflate.min.js"></script>
@@ -17,8 +25,12 @@
     </head>
     <body>
         <div id="plot" aria-label="Interactive centile curves" aria-busy="true"></div>
-        <div id="feedback">
-            <p id="status" role="status">Loading curve…</p>
+        <div id="feedback" class="site-loading" data-pending>
+            <div class="site-loading-message">
+                <span class="site-loading-mark" aria-hidden="true"><span></span></span>
+                <span id="status" role="status">Loading curve…</span>
+            </div>
+            <div class="site-loading-lines" aria-hidden="true"><span></span><span></span><span></span></div>
             <button id="retry" type="button" hidden>Retry</button>
         </div>
     </body>

@@ -1,58 +1,163 @@
 import React, { useEffect, useState } from 'react';
 
-const slowLoadDelay = 8000;
+import { calculatorSelectionDelay } from './calculatorPreload';
+import CalculatorSurface from './CalculatorSurface';
+import PreloadedCalculatorFrame from './PreloadedCalculatorFrame';
 
-function CalculatorFrame({ url, title }) {
-    const [loadState, setLoadState] = useState('loading');
-    const [attempt, setAttempt] = useState(0);
-    const slow = loadState === 'slow';
+const recentFrameLifetime = 60000;
+const recentFrameLimit = 2;
+const retainPendingAfter = 2000;
+const retainPendingUntil = 30000;
+
+function newFrame(url, attempt = 0) {
+    return { url, attempt, state: 'loading', startedAt: Date.now() };
+}
+
+function recentFrames(selection, url) {
+    const now = Date.now();
+    // A blank selection can keep the previously active frame as well as the recent ones.
+    const limit = url ? recentFrameLimit : recentFrameLimit + 1;
+    let keptPending = false;
+    return Array.from(new Set([selection.url, ...selection.recent]))
+        .filter(candidate => {
+            const frame =
+                candidate !== url &&
+                selection.frames.find(item => item.url === candidate);
+            if (!frame) return false;
+            if (frame.state === 'document-loaded') return true;
+            // Retain at most one meaningful in-progress connection, never a rapid abandoned choice.
+            const age = now - frame.startedAt;
+            if (
+                frame.state === 'loading' &&
+                !keptPending &&
+                age >= retainPendingAfter &&
+                age < retainPendingUntil
+            ) {
+                keptPending = true;
+                return true;
+            }
+            return false;
+        })
+        .slice(0, limit);
+}
+
+function CalculatorFrame({ url, title, emptyMessage }) {
+    const [selection, setSelection] = useState(() => ({
+        url,
+        frames: url ? [newFrame(url)] : [],
+        recent: [],
+    }));
+    if (selection.url !== url) {
+        const recent = recentFrames(selection, url);
+        // Keep DOM order stable. Moving a previously opened iframe can restart its session.
+        const frames = selection.frames.filter(
+            frame => frame.url === url || recent.includes(frame.url)
+        );
+        if (url && !selection.url && !frames.some(frame => frame.url === url))
+            frames.push(newFrame(url));
+        setSelection({ url, frames, recent });
+    }
+
+    const current = selection.frames.find(frame => frame.url === url);
+    const attached = Boolean(current);
+    const hasRecent = selection.recent.length > 0;
 
     useEffect(() => {
-        if (loadState === 'loading') {
-            const timer = setTimeout(() => setLoadState('slow'), slowLoadDelay);
-            return () => clearTimeout(timer);
-        }
-    }, [attempt, loadState]);
+        if (!url || attached) return undefined;
 
-    function retry() {
-        setLoadState('loading');
-        setAttempt(current => current + 1);
+        // A second selection often follows the first, such as changing both measure and sex.
+        const timer = setTimeout(() => {
+            setSelection(selected => {
+                if (
+                    selected.url !== url ||
+                    selected.frames.some(frame => frame.url === url)
+                )
+                    return selected;
+                return { ...selected, frames: [...selected.frames, newFrame(url)] };
+            });
+        }, calculatorSelectionDelay);
+        return () => clearTimeout(timer);
+    }, [attached, url]);
+
+    useEffect(() => {
+        if (!hasRecent) return undefined;
+
+        const timer = setTimeout(() => {
+            setSelection(selected =>
+                selected.url === url
+                    ? {
+                          ...selected,
+                          frames: selected.frames.filter(frame => frame.url === url),
+                          recent: [],
+                      }
+                    : selected
+            );
+        }, recentFrameLifetime);
+        return () => clearTimeout(timer);
+    }, [hasRecent, url]);
+
+    function finish(frame, nextState) {
+        if (frame.state !== 'loading') return;
+        setSelection(selected => {
+            if (!selected.frames.includes(frame)) return selected;
+            if (nextState === 'error' && selected.url !== frame.url) {
+                return {
+                    ...selected,
+                    frames: selected.frames.filter(item => item !== frame),
+                    recent: selected.recent.filter(
+                        candidate => candidate !== frame.url
+                    ),
+                };
+            }
+            return {
+                ...selected,
+                frames: selected.frames.map(item =>
+                    item === frame ? { ...frame, state: nextState } : item
+                ),
+            };
+        });
+    }
+
+    function restart(previousFrame) {
+        setSelection(selected => {
+            if (selected.url !== url) return selected;
+            const previous = selected.frames.find(frame => frame.url === url);
+            if (previous !== previousFrame) return selected;
+            const frames = previous
+                ? selected.frames.map(frame =>
+                      frame === previous ? newFrame(url, frame.attempt + 1) : frame
+                  )
+                : [...selected.frames, newFrame(url)];
+            return { ...selected, frames };
+        });
     }
 
     return (
-        <React.Fragment>
-            <div className="tool-frame-tools">
-                <a href={url} target="_blank" rel="noopener noreferrer">
-                    Open calculator in a new tab
-                </a>
-            </div>
-            <div className="tool-calculator-frame">
-                <iframe
-                    key={attempt}
-                    src={url}
-                    title={title}
-                    width="100%"
-                    height="1000"
-                    loading="eager"
-                    onLoad={() => setLoadState('loaded')}
-                    allowFullScreen
-                />
-                {loadState !== 'loaded' && (
-                    <div className="tool-frame-status">
-                        <span role="status">
-                            {slow ? 'The calculator is taking longer than usual.' : 'Opening calculator…'}
-                        </span>
-                        {slow && <button type="button" onClick={retry}>Retry</button>}
-                    </div>
-                )}
-            </div>
-        </React.Fragment>
+        <CalculatorSurface
+            url={url}
+            title={title}
+            emptyMessage={emptyMessage}
+            frames={selection.frames}
+            finish={finish}
+            restart={restart}
+        />
     );
 }
 
-export default function ToolCalculator({ url, title, emptyMessage, preconnect }) {
+export default function ToolCalculator({
+    url,
+    title,
+    emptyMessage,
+    preconnect,
+    preloadCatalog,
+}) {
     useEffect(() => {
-        if (preconnect && !document.head.querySelector('link[rel="preconnect"][href="' + preconnect + '"]')) {
+        if (
+            preconnect &&
+            !document.head.querySelector(
+                'link[rel="preconnect"][href="' + preconnect + '"]'
+            )
+        ) {
             const hint = document.createElement('link');
             hint.rel = 'preconnect';
             hint.href = preconnect;
@@ -61,11 +166,23 @@ export default function ToolCalculator({ url, title, emptyMessage, preconnect })
     }, [preconnect]);
 
     return (
-        <section className="tool-panel tool-calculator" aria-label={title}>
-            {url ? (
-                <CalculatorFrame key={url} url={url} title={title} />
+        <section
+            className="tool-panel tool-calculator site-hover-card"
+            aria-label={title}
+        >
+            {preloadCatalog ? (
+                <PreloadedCalculatorFrame
+                    catalog={preloadCatalog}
+                    url={url}
+                    title={title}
+                    emptyMessage={emptyMessage}
+                />
             ) : (
-                <p className="tool-empty">{emptyMessage}</p>
+                <CalculatorFrame
+                    url={url}
+                    title={title}
+                    emptyMessage={emptyMessage}
+                />
             )}
         </section>
     );

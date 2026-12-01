@@ -8,6 +8,7 @@
     display: block;
     width: 100%;
     padding: 0;
+    overflow: hidden;
     border: 0;
     background: #fff;
     cursor: zoom-in;
@@ -21,7 +22,19 @@
 
 .tool-data-figure figcaption {
     flex: 1;
+    position: relative;
+    isolation: isolate;
     border-top: 1px solid var(--tool-line);
+}
+
+.tool-data-figure figcaption::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(105deg, #e6f1fb, #f9fbfd 85%);
+    opacity: var(--card-light);
+    transition: opacity var(--site-card-motion);
+    content: '';
 }
 
 .vault-image-expand {
@@ -38,14 +51,6 @@
     color: #143d62;
     pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 21, 41, 0.08);
-    transition: transform var(--site-hover-motion), box-shadow var(--site-hover-motion);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    .vault-image-trigger:hover .vault-image-expand {
-        transform: translateY(var(--site-hover-shift)) scale(var(--site-icon-scale));
-        box-shadow: var(--site-hover-shadow);
-    }
 }
 
 .vault-image-trigger:focus-visible,

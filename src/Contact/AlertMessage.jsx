@@ -1,7 +1,7 @@
 /* eslint-disable */
 import React from 'react';
 import { makeStyles } from '@material-ui/core/styles';
-import { Alert } from '@material-ui/lab';
+import Alert from '@material-ui/lab/Alert';
 import Collapse from '@material-ui/core/Collapse'; // Import the animation component
 
 const useStyles = makeStyles(theme => ({
@@ -15,7 +15,7 @@ export default function AlertMessage({ className, alertHook }) {
 
     // The alert is open if the state is either success or failure
     const isOpen = alertHook.isSuccess() || alertHook.isFailure();
-    
+
     // Default to warning unless it's a success message
     const severity = alertHook.isSuccess() ? 'success' : 'warning';
 

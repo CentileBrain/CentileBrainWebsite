@@ -47,7 +47,7 @@ function prepareCurves(output) {
                 const targetPlot = path.join(output, measure, sex + 'Centile', number + '.json.gz');
                 updateFile(sourcePlot, targetPlot, filename => {
                     const plot = extractPlot(fs.readFileSync(filename, 'utf8'), filename);
-                    return gzipSync(JSON.stringify(plot), { level: 4 });
+                    return gzipSync(JSON.stringify(plot), { level: 6 });
                 }, exporterModified);
 
                 const imagePath = path.join(measure, sex + 'MFP', number + '.png');
@@ -59,6 +59,8 @@ function prepareCurves(output) {
     const viewerAssets = {
         'index.html': path.join(explore, 'curve-viewer.html'),
         'viewer.js': path.join(explore, 'curve-viewer.js'),
+        'site-loading.css': path.join(repository, 'src/site-loading.css'),
+        'control-motion.css': path.join(repository, 'src/control-motion.css'),
         'plotly.min.js': require.resolve('plotly.js/dist/plotly-basic.min.js'),
         'inflate.min.js': require.resolve('pako/dist/pako_inflate.min.js'),
     };

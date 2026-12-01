@@ -5,7 +5,11 @@ const visitorMapUrl =
 
 export default function Map() {
     return (
-        <figure className="home-footer-map">
+        <figure
+            className="home-footer-map"
+            data-scroll-reveal=""
+            style={{ '--motion-order': 1 }}
+        >
             <figcaption>Interactive map of website visits</figcaption>
             <a
                 className="home-footer-map-link"
@@ -13,7 +17,14 @@ export default function Map() {
                 title="Visit tracker"
                 aria-label="Visit tracker"
             >
-                <img src={visitorMapUrl} alt="" width="450" height="221" />
+                <img
+                    src={visitorMapUrl}
+                    alt=""
+                    width="450"
+                    height="221"
+                    loading="lazy"
+                    decoding="async"
+                />
             </a>
         </figure>
     );

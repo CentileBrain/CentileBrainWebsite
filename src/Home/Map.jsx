@@ -1,7 +1,9 @@
 import React from 'react';
 
-const visitorMapUrl =
-    'https://mapmyvisitors.com/map.png?cl=ffffff&w=450&t=n&d=-GUhPO3DPtoufQvyW5I-7nFm3o4l1md0ZmxqtMLNspo&co=09263a&ct=ffffff';
+const visitorMapUrl = width =>
+    'https://mapmyvisitors.com/map.png?cl=ffffff&w=' +
+    width +
+    '&t=n&d=-GUhPO3DPtoufQvyW5I-7nFm3o4l1md0ZmxqtMLNspo&co=09263a&ct=ffffff';
 
 export default function Map() {
     return (
@@ -18,7 +20,11 @@ export default function Map() {
                 aria-label="Visit tracker"
             >
                 <img
-                    src={visitorMapUrl}
+                    sizes="(max-width: 520px) calc(100vw - 32px), 450px"
+                    srcSet={[450, 900, 1350]
+                        .map(width => visitorMapUrl(width) + ' ' + width + 'w')
+                        .join(', ')}
+                    src={visitorMapUrl(450)}
                     alt=""
                     width="450"
                     height="221"

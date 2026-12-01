@@ -1,63 +1,167 @@
-.tutorialNav {
-    position: relative;
-    margin: 50px auto 0;
-    width: 800px;
-    height: 50px;
-    background: #fafafa;
-    border-radius: 8px;
-    box-shadow: 0 2px 3px 0 rgba(0, 0, 0, 0.1);
+/* The embedded R Markdown Bootstrap export otherwise shrinks rem units site-wide. */
+:root:has(.site-tutorial-page) {
+    font-size: 16px;
 }
-.tutorialLink {
-    font-size: 15px;
-    color: black;
-    text-decoration: none;
-    line-height: 50px;
-    position: relative;
-    z-index: 1;
-    display: inline-block;
-    width: 200px;
+
+.tool-page .site-tutorial-navigation {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--tool-gutter));
+    max-width: 1120px;
+    height: auto;
+    margin: clamp(24px, 4vw, 50px) auto 0;
+    padding: 5px;
+    border: 1px solid #d1deec;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #e6eef7, #eef4f9);
+    box-shadow: 0 1px 2px #0c294508, inset 0 1px 0 #ffffffa8;
+}
+
+.tool-page .site-tutorial-navigation > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    min-width: 0;
+    min-height: 52px;
+    padding: 11px 12px 14px;
+    border-radius: 11px;
+    color: var(--tool-ink);
+    font-size: clamp(0.875rem, 1.2vw, 0.9375rem);
+    font-weight: 600;
+    line-height: 1.35;
     text-align: center;
+    transition: color var(--site-selection-motion),
+        background-color var(--site-selection-motion);
 }
 
-nav a:link {
-    text-decoration: none;
+.tool-page .site-tutorial-navigation > a::before {
+    inset: 0;
+    border: 1px solid #c3d7e8;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #4179ad, #6d9fc3) center bottom 6px / 22px 2px
+            no-repeat,
+        linear-gradient(155deg, #fff 28%, #f2f8ff);
+    box-shadow: 0 2px 4px #0c294510, 0 7px 13px -8px #0c294559;
 }
 
-nav a:hover {
-    text-decoration: none;
-    color: black;
+.tool-page .site-tutorial-navigation > a[aria-current='page'] {
+    color: var(--tool-navy);
 }
 
-nav .animation {
-    position: absolute;
-    height: 100%;
-    top: 0;
-    z-index: 0;
-    background: #659bdf;
-    border-radius: 8px;
-    /*transition: all .5s ease 0s !important;*/
+.tool-page.site-tutorial-page
+    .site-tutorial-navigation
+    > a[aria-current='page']::before {
+    background: linear-gradient(90deg, #4179ad, #6d9fc3) center bottom 6px / 22px 2px
+            no-repeat,
+        linear-gradient(155deg, #fff 28%, #f2f8ff);
+    box-shadow: 0 2px 4px #0c294510, 0 7px 13px -8px #0c294559;
 }
 
-nav .start-volume,
-.tutorial1:hover ~ .animation {
-    width: 200px !important;
-    left: 0 !important;
+.site-tutorial-document {
+    overflow: visible;
+    color: var(--tool-ink);
+    font-size: 1rem;
+    line-height: 1.75;
 }
 
-nav .start-thickness,
-.tutorial2:hover ~ .animation {
-    width: 200px !important;
-    left: 200px !important;
+.site-tutorial-document > .tool-heading {
+    max-width: 820px;
+    margin-bottom: clamp(26px, 4vw, 42px);
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    letter-spacing: -0.025em;
 }
 
-nav .start-area,
-.tutorial3:hover ~ .animation {
-    width: 200px !important;
-    left: 400px !important;
+.site-tutorial-document > .tool-heading::after {
+    display: block;
+    width: 38px;
+    height: 3px;
+    margin: 17px auto 0;
+    border-radius: 999px;
+    background: #638cb0;
+    content: '';
 }
 
-nav .start-brainAge,
-.tutorial4:hover ~ .animation {
-    width: 200px !important;
-    left: 600px !important;
+.site-tutorial-document .main-container {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.site-tutorial-document .screen-share {
+    min-width: 0;
+}
+
+.site-tutorial-document .section > :is(h1, h2, h3, h4) {
+    margin: 1.75em 0 0.7em;
+    color: var(--tool-navy);
+    font-family: inherit;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    scroll-margin-top: 24px;
+}
+
+.site-tutorial-document .section > :is(h1, h2) {
+    font-size: clamp(1.25rem, 2.3vw, 1.65rem);
+}
+
+.site-tutorial-document .section > :is(h3, h4) {
+    font-size: clamp(1.0625rem, 1.8vw, 1.3rem);
+}
+
+.site-tutorial-document p {
+    margin: 0 0 1em;
+    line-height: 1.75;
+}
+
+.site-tutorial-document a[href] {
+    color: var(--tool-blue);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+}
+
+.site-tutorial-document pre {
+    max-width: 100%;
+    margin: 18px 0 28px;
+    padding: clamp(14px, 2vw, 20px);
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--tool-line);
+    border-radius: 12px;
+    background: #f4f8fc;
+    color: #28445d;
+    font-size: 0.875rem;
+    line-height: 1.65;
+}
+
+.site-tutorial-document pre code {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+    white-space: pre;
+}
+
+@media (max-width: 580px) {
+    .tool-page .site-tutorial-navigation {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+    .tool-page .site-tutorial-navigation > a {
+        min-height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .site-tutorial-document.site-enter {
+        animation-duration: 260ms;
+    }
+    .site-tutorial-document > .tool-heading {
+        animation: none;
+    }
+    .site-tutorial-page .site-tutorial-navigation > a > span {
+        animation: none;
+    }
 }

@@ -20,7 +20,8 @@ import AlertMessage from './AlertMessage';
 import Header from '../Home/Header';
 import { LoadingMark } from '../LoadingBuffer';
 
-import '../Explore/explore.css';
+import contactImage from './contact-enhanced.webp';
+import './contact.css';
 
 const premiumTheme = createTheme({
     palette: {
@@ -36,44 +37,14 @@ const premiumTheme = createTheme({
 });
 
 const useStyles = makeStyles(theme => ({
-    formContainer: {
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        height: '100%',
-        paddingRight: theme.spacing(4),
-        [theme.breakpoints.down('sm')]: {
-            paddingRight: 0,
-            marginBottom: theme.spacing(6),
-        },
-    },
-    sensorWrapper: {
-        height: '100%',
-        width: '100%',
-        minHeight: '550px',
-        display: 'flex',
-    },
-    interactiveImageCard: {
-        borderRadius: '24px',
-        overflow: 'hidden',
-        width: '100%',
-        height: '100%',
-        boxShadow: '0 10px 30px rgba(0, 21, 41, 0.08)',
-    },
-    image: {
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        objectPosition: '100% center',
-    },
     submitButton: {
         textTransform: 'none',
         fontWeight: 600,
-        borderRadius: '50px',
-        padding: '12px 32px',
+        borderRadius: '12px',
+        padding: '14px 28px',
         backgroundColor: '#001529',
         color: '#ffffff',
-        marginTop: theme.spacing(2),
+        marginTop: 0,
         transition:
             'transform var(--site-hover-motion), background-color var(--site-hover-motion), box-shadow var(--site-hover-motion)',
         '@media (hover: hover) and (pointer: fine)': {
@@ -213,7 +184,7 @@ export default function ContactPage(props) {
         'description': "We're here to answer questions and discuss your experience.",
         'terms': 'I agree to the terms of use and ',
         'primary-action': 'Submit',
-        'image': 'https://centilebrainwebsiteimage.s3.amazonaws.com/contact.png',
+        'image': contactImage,
         ...props.content,
     };
 
@@ -302,284 +273,244 @@ export default function ContactPage(props) {
 
     return (
         <ThemeProvider theme={premiumTheme}>
-            <div className="explore-root">
+            <div className="tool-page site-contact-page">
                 <Header />
-                <div
-                    style={{
-                        maxWidth: '1200px',
-                        margin: '0 auto',
-                        padding: '0 24px 80px 24px',
-                    }}
-                >
-                    <div
-                        style={{
-                            textAlign: 'center',
-                            marginTop: '60px',
-                            marginBottom: '60px',
-                        }}
-                        className="site-heading"
-                    >
-                        <Typography
-                            variant="h4"
-                            style={{ fontWeight: 700, color: '#001529' }}
-                        >
+                <main className="tool-workspace site-contact-workspace">
+                    <header className="site-heading site-contact-heading">
+                        <Typography component="h1" variant="h4">
                             {content['header']}
                         </Typography>
-                        <Typography
-                            variant="body1"
-                            style={{ color: '#595959', marginTop: '10px' }}
-                        >
+                        <Typography variant="body1">
                             {content['description']}
                         </Typography>
-                    </div>
-
-                    <Grid container spacing={4} alignItems="stretch">
-                        {/* LEFT SIDE: Form */}
-                        <Grid
-                            item
-                            xs={12}
-                            md={6}
-                            className="site-enter"
+                    </header>
+                    <div className="site-contact-grid">
+                        <section
+                            className="tool-panel site-contact-form-panel site-enter"
                             style={{ '--motion-order': 1 }}
+                            aria-label="Contact form"
                         >
-                            <div className={classes.formContainer}>
-                                <form
-                                    className="site-contact-form"
-                                    onSubmit={onSubmit}
-                                    noValidate
-                                    aria-busy={sending}
-                                >
-                                    <Grid container spacing={3}>
-                                        <Grid item xs={12} sm={6}>
-                                            <TextField
-                                                variant="outlined"
-                                                fullWidth
-                                                name="firstName"
-                                                label="First Name *"
-                                                disabled={sending}
-                                                error={errors.firstName}
-                                                className={
-                                                    errors.firstName && shakeTriggers
-                                                        ? classes.errorShake
-                                                        : ''
-                                                }
-                                                onChange={() =>
-                                                    handleInputChange('firstName')
-                                                }
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12} sm={6}>
-                                            <TextField
-                                                variant="outlined"
-                                                fullWidth
-                                                name="lastName"
-                                                label="Last Name *"
-                                                disabled={sending}
-                                                error={errors.lastName}
-                                                className={
-                                                    errors.lastName && shakeTriggers
-                                                        ? classes.errorShake
-                                                        : ''
-                                                }
-                                                onChange={() =>
-                                                    handleInputChange('lastName')
-                                                }
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12}>
-                                            <TextField
-                                                variant="outlined"
-                                                fullWidth
-                                                type="email"
-                                                name="email"
-                                                label="Email Address *"
-                                                disabled={sending}
-                                                error={errors.email}
-                                                className={
-                                                    errors.email && shakeTriggers
-                                                        ? classes.errorShake
-                                                        : ''
-                                                }
-                                                onChange={() =>
-                                                    handleInputChange('email')
-                                                }
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12}>
-                                            <TextField
-                                                variant="outlined"
-                                                fullWidth
-                                                name="company"
-                                                label="Company"
-                                                disabled={sending}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={12}>
-                                            <TextField
-                                                variant="outlined"
-                                                multiline
-                                                minRows={5}
-                                                fullWidth
-                                                name="message"
-                                                label="Message *"
-                                                disabled={sending}
-                                                error={errors.message}
-                                                className={
-                                                    errors.message && shakeTriggers
-                                                        ? classes.errorShake
-                                                        : ''
-                                                }
-                                                onChange={() =>
-                                                    handleInputChange('message')
-                                                }
-                                            />
-                                        </Grid>
-                                        <Grid
-                                            item
-                                            xs={12}
+                            <form
+                                className="site-contact-form"
+                                onSubmit={onSubmit}
+                                noValidate
+                                aria-busy={sending}
+                            >
+                                <Grid container spacing={3}>
+                                    <Grid item xs={12} sm={6}>
+                                        <TextField
+                                            variant="outlined"
+                                            fullWidth
+                                            name="firstName"
+                                            label="First Name *"
+                                            disabled={sending}
+                                            error={errors.firstName}
                                             className={
-                                                errors.terms && shakeTriggers
+                                                errors.firstName && shakeTriggers
                                                     ? classes.errorShake
                                                     : ''
                                             }
-                                        >
-                                            <FormControlLabel
-                                                control={
-                                                    <Checkbox
-                                                        checked={checked}
-                                                        name="terms"
-                                                        disabled={sending}
-                                                        onChange={e => {
-                                                            setChecked(
-                                                                e.target.checked
-                                                            );
-                                                            handleInputChange(
-                                                                'terms'
-                                                            );
+                                            onChange={() =>
+                                                handleInputChange('firstName')
+                                            }
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12} sm={6}>
+                                        <TextField
+                                            variant="outlined"
+                                            fullWidth
+                                            name="lastName"
+                                            label="Last Name *"
+                                            disabled={sending}
+                                            error={errors.lastName}
+                                            className={
+                                                errors.lastName && shakeTriggers
+                                                    ? classes.errorShake
+                                                    : ''
+                                            }
+                                            onChange={() =>
+                                                handleInputChange('lastName')
+                                            }
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12}>
+                                        <TextField
+                                            variant="outlined"
+                                            fullWidth
+                                            type="email"
+                                            name="email"
+                                            label="Email Address *"
+                                            disabled={sending}
+                                            error={errors.email}
+                                            className={
+                                                errors.email && shakeTriggers
+                                                    ? classes.errorShake
+                                                    : ''
+                                            }
+                                            onChange={() =>
+                                                handleInputChange('email')
+                                            }
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12}>
+                                        <TextField
+                                            variant="outlined"
+                                            fullWidth
+                                            name="company"
+                                            label="Company"
+                                            disabled={sending}
+                                        />
+                                    </Grid>
+                                    <Grid item xs={12}>
+                                        <TextField
+                                            variant="outlined"
+                                            multiline
+                                            minRows={5}
+                                            fullWidth
+                                            name="message"
+                                            label="Message *"
+                                            disabled={sending}
+                                            error={errors.message}
+                                            className={
+                                                errors.message && shakeTriggers
+                                                    ? classes.errorShake
+                                                    : ''
+                                            }
+                                            onChange={() =>
+                                                handleInputChange('message')
+                                            }
+                                        />
+                                    </Grid>
+                                    <Grid
+                                        item
+                                        xs={12}
+                                        className={
+                                            errors.terms && shakeTriggers
+                                                ? classes.errorShake
+                                                : ''
+                                        }
+                                    >
+                                        <FormControlLabel
+                                            control={
+                                                <Checkbox
+                                                    checked={checked}
+                                                    name="terms"
+                                                    disabled={sending}
+                                                    onChange={e => {
+                                                        setChecked(e.target.checked);
+                                                        handleInputChange('terms');
+                                                    }}
+                                                    className={
+                                                        classes.customCheckboxRoot
+                                                    }
+                                                    disableRipple
+                                                    icon={
+                                                        <div
+                                                            className={`${
+                                                                classes.customCheckbox
+                                                            } ${
+                                                                errors.terms
+                                                                    ? classes.customCheckboxError
+                                                                    : ''
+                                                            }`}
+                                                        />
+                                                    }
+                                                    checkedIcon={
+                                                        <div
+                                                            className={`${classes.customCheckbox} ${classes.customCheckboxChecked}`}
+                                                        >
+                                                            <svg
+                                                                viewBox="0 0 24 24"
+                                                                className={
+                                                                    classes.checkSvg
+                                                                }
+                                                            >
+                                                                <path
+                                                                    d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
+                                                                    fill="white"
+                                                                />
+                                                            </svg>
+                                                        </div>
+                                                    }
+                                                />
+                                            }
+                                            label={
+                                                <Typography
+                                                    variant="body2"
+                                                    style={{
+                                                        color: errors.terms
+                                                            ? '#f44336'
+                                                            : '#595959',
+                                                        transition:
+                                                            'color 0.3s ease',
+                                                    }}
+                                                >
+                                                    {content['terms']}
+                                                    <a
+                                                        href="#/privacy"
+                                                        onClick={event => {
+                                                            event.preventDefault();
+                                                            setPrivacyOpen(true);
                                                         }}
                                                         className={
-                                                            classes.customCheckboxRoot
+                                                            classes.privacyLink
                                                         }
-                                                        disableRipple
-                                                        icon={
-                                                            <div
-                                                                className={`${
-                                                                    classes.customCheckbox
-                                                                } ${
-                                                                    errors.terms
-                                                                        ? classes.customCheckboxError
-                                                                        : ''
-                                                                }`}
-                                                            />
-                                                        }
-                                                        checkedIcon={
-                                                            <div
-                                                                className={`${classes.customCheckbox} ${classes.customCheckboxChecked}`}
-                                                            >
-                                                                <svg
-                                                                    viewBox="0 0 24 24"
-                                                                    className={
-                                                                        classes.checkSvg
-                                                                    }
-                                                                >
-                                                                    <path
-                                                                        d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"
-                                                                        fill="white"
-                                                                    />
-                                                                </svg>
-                                                            </div>
-                                                        }
-                                                    />
-                                                }
-                                                label={
-                                                    <Typography
-                                                        variant="body2"
                                                         style={{
                                                             color: errors.terms
                                                                 ? '#f44336'
-                                                                : '#595959',
-                                                            transition:
-                                                                'color 0.3s ease',
+                                                                : '#001529',
                                                         }}
                                                     >
-                                                        {content['terms']}
-                                                        <a
-                                                            href="#/privacy"
-                                                            onClick={event => {
-                                                                event.preventDefault();
-                                                                setPrivacyOpen(true);
-                                                            }}
-                                                            className={
-                                                                classes.privacyLink
-                                                            }
-                                                            style={{
-                                                                color: errors.terms
-                                                                    ? '#f44336'
-                                                                    : '#001529',
-                                                            }}
-                                                        >
-                                                            privacy policy
-                                                        </a>
-                                                        .
-                                                    </Typography>
-                                                }
-                                            />
-                                        </Grid>
+                                                        privacy policy
+                                                    </a>
+                                                    .
+                                                </Typography>
+                                            }
+                                        />
                                     </Grid>
-                                    <Box mt={1}>
-                                        <Button
-                                            type="submit"
-                                            variant="contained"
-                                            disableElevation
-                                            className={classes.submitButton}
-                                            fullWidth
-                                            disabled={sending}
-                                            aria-busy={sending}
-                                        >
-                                            {sending && (
-                                                <span className="site-submit-mark">
-                                                    <LoadingMark />
-                                                </span>
-                                            )}
-                                            {sending
-                                                ? 'Sending…'
-                                                : content['primary-action']}
-                                        </Button>
-                                    </Box>
-                                </form>
-                                <Box mt={2}>
-                                    <AlertMessage alertHook={alertHook} />
+                                </Grid>
+                                <Box mt={1}>
+                                    <Button
+                                        type="submit"
+                                        color="primary"
+                                        variant="contained"
+                                        disableElevation
+                                        className={classes.submitButton}
+                                        fullWidth
+                                        disabled={sending}
+                                        aria-busy={sending}
+                                    >
+                                        {sending && (
+                                            <span className="site-submit-mark">
+                                                <LoadingMark />
+                                            </span>
+                                        )}
+                                        {sending
+                                            ? 'Sending…'
+                                            : content['primary-action']}
+                                    </Button>
                                 </Box>
-                            </div>
-                        </Grid>
-
-                        {/* RIGHT SIDE: Sensor Wrapper & Visual Card */}
-                        <Grid
-                            item
-                            xs={12}
-                            md={6}
+                            </form>
+                            <Box mt={2}>
+                                <AlertMessage alertHook={alertHook} />
+                            </Box>
+                        </section>
+                        <figure
+                            className="tool-panel site-contact-visual site-hover-card"
                             data-scroll-reveal=""
                             style={{ '--motion-order': 2 }}
                         >
-                            <div className={classes.sensorWrapper}>
-                                <div
-                                    className={
-                                        classes.interactiveImageCard +
-                                        ' site-hover-card'
-                                    }
-                                >
-                                    <img
-                                        className={
-                                            classes.image + ' site-hover-media'
-                                        }
-                                        src={content['image']}
-                                        alt="Contact Us"
-                                    />
-                                </div>
-                            </div>
-                        </Grid>
-                    </Grid>
-                </div>
+                            <img
+                                className="site-contact-image site-hover-media"
+                                src={content['image']}
+                                alt="Hands using a smartphone with contact symbols"
+                                width="1729"
+                                height="910"
+                                decoding="async"
+                            />
+                        </figure>
+                    </div>
+                </main>
 
                 {/* --- PRIVACY POLICY ANIMATED POP-UP --- */}
                 <Dialog

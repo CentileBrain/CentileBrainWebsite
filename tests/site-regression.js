@@ -78,6 +78,89 @@ function selectedFrame() {
     return frames[0] || null;
 }
 
+function navigationScrollChecks() {
+    const ScrollToTop = require('../src/ScrollToTop.jsx').default;
+    const originalScroll = browser.scrollTo;
+    const originalRequest = browser.requestAnimationFrame;
+    const originalCancel = browser.cancelAnimationFrame;
+    const originalRestoration = Object.getOwnPropertyDescriptor(browser.history, 'scrollRestoration');
+    Object.defineProperty(browser.history, 'scrollRestoration', { value: 'auto', writable: true, configurable: true });
+    const calls = [];
+    const frames = new Map();
+    let frameId = 0;
+    let navigation;
+    browser.scrollTo = options => calls.push(options);
+    browser.requestAnimationFrame = callback => { frames.set(++frameId, callback); return frameId; };
+    browser.cancelAnimationFrame = id => frames.delete(id);
+    function Harness() {
+        navigation = useHistory();
+        return React.createElement(ScrollToTop);
+    }
+    function finishFrame() {
+        assert.equal(frames.size, 1);
+        const [id, callback] = [...frames][0];
+        frames.delete(id);
+        act(() => callback());
+    }
+    try {
+        mount(Harness, '/');
+        assert.equal(browser.history.scrollRestoration, 'manual');
+        assert.equal(calls.length, 1);
+        finishFrame();
+        const routes = ['/explore', '/model', '/tutorial', '/brainAge_global', '/brainAge_network',
+            '/eHarmonize', '/faq', '/team', '/publications', '/model2', '/brainAge_developmental', '/contact'];
+        for (const destination of routes) {
+            act(() => navigation.push('/'));
+            finishFrame();
+            const before = calls.length;
+            act(() => navigation.push(destination));
+            assert.equal(calls.length, before + 1, destination + ': no immediate reset');
+            finishFrame();
+            assert.equal(calls.length, before + 2, destination + ': no post-layout reset');
+        }
+        act(() => navigation.push('/tutorial?view=code'));
+        act(() => navigation.push('/tutorial?view=links'));
+        act(() => navigation.goBack());
+        assert.equal(frames.size, 1, 'Rapid navigation retained obsolete scroll callbacks');
+        finishFrame();
+        act(() => navigation.push('/tutorial?view=code'));
+        finishFrame();
+        assert(calls.every(options => options.top === 0 && options.left === 0 && options.behavior === 'instant'));
+        act(() => navigation.push('/'));
+        act(() => ReactDOM.unmountComponentAtNode(root));
+        assert.equal(frames.size, 0, 'Unmount retained a scroll reset');
+        assert.equal(browser.history.scrollRestoration, 'auto');
+    } finally {
+        browser.scrollTo = originalScroll;
+        browser.requestAnimationFrame = originalRequest;
+        browser.cancelAnimationFrame = originalCancel;
+        if (originalRestoration) Object.defineProperty(browser.history, 'scrollRestoration', originalRestoration);
+        else delete browser.history.scrollRestoration;
+    }
+    console.log('PASS homepage destinations, repeat visits, history/query navigation, post-layout scroll reset and cleanup');
+}
+
+function homepageMapChecks() {
+    const VisitorMap = require('../src/Home/Map.jsx').default;
+    mount(VisitorMap, '/');
+    const map = root.querySelector('img');
+    assert.equal(map.getAttribute('loading'), 'lazy');
+    assert.equal(map.getAttribute('width'), '450');
+    assert.equal(map.getAttribute('height'), '221');
+    assert.equal(root.querySelector('a').href, 'https://mapmyvisitors.com/web/1bxe2');
+    const sources = map.getAttribute('srcset').split(', ');
+    assert.equal(sources.length, 3);
+    for (let i = 0; i < sources.length; i++) {
+        const [source, descriptor] = sources[i].split(' ');
+        const url = new URL(source);
+        assert.equal(url.hostname, 'mapmyvisitors.com');
+        assert.equal(url.searchParams.get('w'), String([450, 900, 1350][i]));
+        assert.equal(descriptor, [450, 900, 1350][i] + 'w');
+        assert.equal(url.searchParams.get('d'), '-GUhPO3DPtoufQvyW5I-7nFm3o4l1md0ZmxqtMLNspo');
+    }
+    console.log('PASS responsive visitor map sources, unchanged tracker identity, layout dimensions and lazy loading');
+}
+
 function homepageSlideChecks() {
     const Features = require('../src/Home/Features.jsx').default;
     const originalObserver = browser.IntersectionObserver;
@@ -2302,6 +2385,8 @@ async function contactChecks() {
 async function run() {
     try {
         homepageSlideChecks();
+        navigationScrollChecks();
+        homepageMapChecks();
         slidePointerChecks();
         homepageArtworkSweepChecks();
         routeMotionChecks();

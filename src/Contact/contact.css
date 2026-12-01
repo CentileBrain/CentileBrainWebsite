@@ -1,0 +1,128 @@
+.site-contact-workspace {
+    gap: clamp(24px, 3vw, 36px);
+}
+
+.site-contact-heading {
+    padding: clamp(8px, 2vw, 24px) 0 0;
+    text-align: center;
+}
+
+.site-contact-heading h1 {
+    margin: 0;
+    color: var(--tool-navy);
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+}
+
+.site-contact-heading h1::after {
+    display: block;
+    width: 38px;
+    height: 3px;
+    margin: 13px auto 18px;
+    border-radius: 999px;
+    background: #638cb0;
+    content: '';
+}
+
+.site-contact-heading p {
+    margin: 0;
+    color: var(--tool-ink);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.site-contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: clamp(18px, 2.4vw, 28px);
+}
+
+.site-contact-form-panel {
+    padding: clamp(20px, 3vw, 32px);
+}
+
+.site-contact-form .MuiOutlinedInput-root {
+    border-radius: 12px;
+    background: linear-gradient(180deg, #fcfdff, #f6f9fc);
+}
+
+.site-contact-form .MuiOutlinedInput-notchedOutline {
+    border-color: var(--tool-line);
+}
+
+.site-contact-form .MuiOutlinedInput-notchedOutline > legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 0.75em;
+    line-height: 11px;
+}
+
+.site-contact-form .MuiFormLabel-root {
+    color: var(--tool-ink);
+}
+
+.site-contact-form .MuiFormLabel-root.Mui-error {
+    color: #f44336;
+}
+
+.site-contact-form
+    .MuiOutlinedInput-root.Mui-error
+    .MuiOutlinedInput-notchedOutline {
+    border-color: #f44336;
+}
+
+.site-contact-form
+    .MuiOutlinedInput-root.Mui-focused
+    .MuiOutlinedInput-notchedOutline {
+    border-color: var(--tool-focus);
+}
+
+.site-contact-form .MuiOutlinedInput-input {
+    color: var(--tool-ink);
+}
+
+.site-contact-form .MuiButton-containedPrimary {
+    background: linear-gradient(145deg, var(--tool-blue), var(--tool-navy));
+}
+
+.site-contact-form .MuiButton-root.Mui-disabled {
+    background: #dce5ed;
+    color: #4c6275;
+}
+
+.site-contact-visual {
+    position: relative;
+    min-height: 520px;
+    overflow: hidden;
+    background: #e5edf4;
+}
+
+.site-contact-image {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 80% center;
+}
+
+@media (max-width: 840px) {
+    .site-contact-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .site-contact-visual {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    .site-contact-image {
+        object-position: center;
+    }
+}

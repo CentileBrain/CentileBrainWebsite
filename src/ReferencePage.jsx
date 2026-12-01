@@ -1,7 +1,22 @@
 /* eslint-disable */
 import React, { useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Header from './Home/Header';
 import LoadingBuffer, { useSlowLoad } from './LoadingBuffer';
+import TutorialNavigation from './Tutorial/TutorialNavigation';
+
+// Reuse resolved lazy types so cached visits do not flash the loading surface.
+const pageTypes = new WeakMap();
+function createPageType(page) {
+    const Page = React.lazy(() =>
+        page().catch(error => {
+            if (pageTypes.get(page) === Page) pageTypes.delete(page);
+            throw error;
+        })
+    );
+    pageTypes.set(page, Page);
+    return Page;
+}
 
 // Load the script before require.ensure so Webpack 1 never caches a failed request.
 // The successful script registers the chunk with both production and development runtimes.
@@ -62,9 +77,11 @@ export function referencePage(chunk, load) {
 
 function ReferenceFallback({ failed, retry }) {
     const slow = useSlowLoad(!failed);
+    const tutorial = /^\/tutorial(?:[234])?(?:\/|$)/i.test(useLocation().pathname);
     return (
-        <div className="tool-page">
+        <div className={tutorial ? 'tool-page site-tutorial-page' : 'tool-page'}>
             <Header />
+            {tutorial && <TutorialNavigation />}
             <main className="tool-workspace">
                 <div className="tool-panel site-reference-loading">
                     <LoadingBuffer
@@ -111,11 +128,11 @@ class ReferenceBoundary extends React.Component {
 
 export default function ReferencePage({ page }) {
     const [attempt, setAttempt] = useState(() => ({
-        Page: React.lazy(page),
+        Page: pageTypes.get(page) || createPageType(page),
         id: 0,
     }));
     const retry = () =>
-        setAttempt(current => ({ Page: React.lazy(page), id: current.id + 1 }));
+        setAttempt(current => ({ Page: createPageType(page), id: current.id + 1 }));
     const Page = attempt.Page;
     return (
         <ReferenceBoundary key={attempt.id} retry={retry}>

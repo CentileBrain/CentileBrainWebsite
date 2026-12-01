@@ -43,6 +43,11 @@ app.use((req, res, next) => {
         assetFailures[req.path] = 1;
         return res.status(503).type('text').send('Synthetic one-time asset failure');
     }
+    if (mode === 'reference-slow' && /^\/tutorial-[a-z]+\.js$/.test(req.path)) {
+        const timer = setTimeout(next, 1200);
+        res.on('close', () => clearTimeout(timer));
+        return;
+    }
     return next();
 });
 

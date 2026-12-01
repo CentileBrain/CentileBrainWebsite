@@ -155,10 +155,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .site-route .tool-page.site-tutorial-page .site-tutorial-navigation,
     .site-tutorial-document.site-enter {
-        animation-duration: 260ms;
-    }
-    .site-tutorial-document > .tool-heading {
+        /* Keep the navigation and long code document stationary between topics. */
         animation: none;
     }
     .site-tutorial-page .site-tutorial-navigation > a > span {

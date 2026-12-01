@@ -15,6 +15,7 @@ browser.Date = Date;
 browser.performance = require('perf_hooks').performance;
 browser.requestAnimationFrame = callback => setTimeout(callback, 0);
 browser.cancelAnimationFrame = clearTimeout;
+browser.scrollTo = () => {};
 browser.matchMedia = media => ({ media, matches: false, addListener() {}, removeListener() {} });
 browser.HTMLElement.prototype.getBoundingClientRect = () => ({
     top: 16, bottom: 64, left: 16, right: 240, width: 224, height: 48,
@@ -84,6 +85,7 @@ function navigationScrollChecks() {
     const originalRequest = browser.requestAnimationFrame;
     const originalCancel = browser.cancelAnimationFrame;
     const originalRestoration = Object.getOwnPropertyDescriptor(browser.history, 'scrollRestoration');
+    const originalURL = browser.location.href;
     Object.defineProperty(browser.history, 'scrollRestoration', { value: 'auto', writable: true, configurable: true });
     const calls = [];
     const frames = new Map();
@@ -97,10 +99,13 @@ function navigationScrollChecks() {
         return React.createElement(ScrollToTop);
     }
     function finishFrame() {
-        assert.equal(frames.size, 1);
-        const [id, callback] = [...frames][0];
-        frames.delete(id);
-        act(() => callback());
+        for (let turn = 0; turn < 2; turn++) {
+            assert.equal(frames.size, 1);
+            const [id, callback] = [...frames][0];
+            frames.delete(id);
+            act(() => callback());
+        }
+        assert.equal(frames.size, 0);
     }
     try {
         mount(Harness, '/');
@@ -116,7 +121,7 @@ function navigationScrollChecks() {
             act(() => navigation.push(destination));
             assert.equal(calls.length, before + 1, destination + ': no immediate reset');
             finishFrame();
-            assert.equal(calls.length, before + 2, destination + ': no post-layout reset');
+            assert.equal(calls.length, before + 3, destination + ': no post-layout reset');
         }
         act(() => navigation.push('/tutorial?view=code'));
         act(() => navigation.push('/tutorial?view=links'));
@@ -125,6 +130,43 @@ function navigationScrollChecks() {
         finishFrame();
         act(() => navigation.push('/tutorial?view=code'));
         finishFrame();
+        browser.history.replaceState(null, '', '/#/tutorial');
+        const link = dom.createElement('a');
+        link.href = '#/tutorial';
+        dom.body.appendChild(link);
+        const click = options => act(() => { link.dispatchEvent(new browser.MouseEvent('click', {
+            bubbles: true, cancelable: true, button: 0, ...options,
+        })); });
+        try {
+            const before = calls.length;
+            click();
+            assert.equal(calls.length, before + 1, 'Same-destination HashRouter links did not reset scroll');
+            finishFrame();
+            assert.equal(calls.length, before + 3);
+            for (const options of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true },
+                { altKey: true }, { button: 1 }, { button: 2 }]) {
+                click(options);
+                assert.equal(frames.size, 0, 'Modified link activation reset the current page');
+            }
+            for (const destination of ['https://example.invalid/#/tutorial', '#/privacy', '#section']) {
+                link.href = destination;
+                click();
+                assert.equal(frames.size, 0, 'Unrelated link activation reset the current page');
+            }
+            link.href = '#/tutorial';
+            link.target = '_blank';
+            click();
+            assert.equal(frames.size, 0);
+            link.target = '';
+            link.setAttribute('download', 'tutorial');
+            click();
+            assert.equal(frames.size, 0);
+            act(() => { browser.dispatchEvent(new browser.Event('hashchange')); });
+            assert.equal(frames.size, 1, 'Native hash navigation did not schedule a reset');
+            finishFrame();
+        } finally {
+            link.parentNode.removeChild(link);
+        }
         assert(calls.every(options => options.top === 0 && options.left === 0 && options.behavior === 'instant'));
         act(() => navigation.push('/'));
         act(() => ReactDOM.unmountComponentAtNode(root));
@@ -136,8 +178,9 @@ function navigationScrollChecks() {
         browser.cancelAnimationFrame = originalCancel;
         if (originalRestoration) Object.defineProperty(browser.history, 'scrollRestoration', originalRestoration);
         else delete browser.history.scrollRestoration;
+        browser.history.replaceState(null, '', originalURL);
     }
-    console.log('PASS homepage destinations, repeat visits, history/query navigation, post-layout scroll reset and cleanup');
+    console.log('PASS homepage destinations, same-route hash links, native hash events, modified/external clicks, history/query navigation and scroll cleanup');
 }
 
 function homepageMapChecks() {
@@ -1293,6 +1336,9 @@ async function referencePageChecks() {
         };
         console.error = () => {};
         mount(ReferencePage, '/tutorial', { page: retryable });
+        assert.equal(root.querySelectorAll('.site-tutorial-navigation a').length, 4,
+            'Cold tutorial loading removed the navigation');
+        assert.equal(root.querySelectorAll('.site-tutorial-navigation [aria-current="page"]').length, 1);
         await act(async () => { rejectPage(new Error('Synthetic offline failure')); });
         assert.match(root.textContent, /Unable to open this page/);
         const retry = [...root.querySelectorAll('button')].find(button => button.textContent === 'Retry');
@@ -1300,6 +1346,25 @@ async function referencePageChecks() {
         await act(async () => { Simulate.click(retry); });
         assert.match(root.textContent, /Recovered reference page/);
         assert.equal(visits, 2);
+        mount(ReferencePage, '/contact', { page: () => Promise.resolve({ default: Page }) });
+        mount(ReferencePage, '/tutorial', { page: retryable });
+        assert.match(root.textContent, /Recovered reference page/,
+            'A cached tutorial visit flashed the loading fallback');
+        assert.doesNotMatch(root.textContent, /Opening page/);
+        assert.equal(visits, 2, 'A cached tutorial revisited its loader');
+
+        let failedVisits = 0;
+        const failsOnce = () => ++failedVisits === 1
+            ? Promise.reject(new Error('Synthetic first-visit failure'))
+            : Promise.resolve({ default: Page });
+        mount(ReferencePage, '/tutorial', { page: failsOnce });
+        await act(async () => {});
+        assert.match(root.textContent, /Unable to open this page/);
+        mount(ReferencePage, '/tutorial', { page: failsOnce });
+        await act(async () => {});
+        assert.match(root.textContent, /Recovered reference page/,
+            'Leaving and revisiting a failed tutorial retained a rejected lazy type');
+        assert.equal(failedVisits, 2);
 
         let broken = true;
         const RenderPage = () => {
@@ -2336,6 +2401,14 @@ async function contactChecks() {
     mount(Contact, '/contact');
     const form = root.querySelector('form');
     const fields = form.elements;
+    for (const name of ['firstName', 'lastName', 'email', 'company', 'message']) {
+        const field = form.querySelector('[name="' + name + '"]');
+        assert(field.id, name + ' is missing its accessible label target');
+        const label = form.querySelector('label[for="' + field.id + '"]');
+        assert(label && label.textContent.trim(), name + ' has no associated label');
+        assert.equal(dom.querySelectorAll('[id="' + field.id + '"]').length, 1,
+            name + ' must have a unique label target');
+    }
     fields.firstName.value = 'Test';
     fields.lastName.value = 'Visitor';
     fields.message.value = 'Synthetic contact message';

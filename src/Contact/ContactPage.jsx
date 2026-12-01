@@ -301,6 +301,7 @@ export default function ContactPage(props) {
                                         <TextField
                                             variant="outlined"
                                             fullWidth
+                                            id="contact-first-name"
                                             name="firstName"
                                             label="First Name *"
                                             disabled={sending}
@@ -319,6 +320,7 @@ export default function ContactPage(props) {
                                         <TextField
                                             variant="outlined"
                                             fullWidth
+                                            id="contact-last-name"
                                             name="lastName"
                                             label="Last Name *"
                                             disabled={sending}
@@ -338,6 +340,7 @@ export default function ContactPage(props) {
                                             variant="outlined"
                                             fullWidth
                                             type="email"
+                                            id="contact-email"
                                             name="email"
                                             label="Email Address *"
                                             disabled={sending}
@@ -356,6 +359,7 @@ export default function ContactPage(props) {
                                         <TextField
                                             variant="outlined"
                                             fullWidth
+                                            id="contact-company"
                                             name="company"
                                             label="Company"
                                             disabled={sending}
@@ -367,6 +371,7 @@ export default function ContactPage(props) {
                                             multiline
                                             minRows={5}
                                             fullWidth
+                                            id="contact-message"
                                             name="message"
                                             label="Message *"
                                             disabled={sending}
@@ -515,6 +520,7 @@ export default function ContactPage(props) {
                 {/* --- PRIVACY POLICY ANIMATED POP-UP --- */}
                 <Dialog
                     open={privacyOpen}
+                    className="site-contact-privacy"
                     aria-labelledby="contact-privacy-title"
                     TransitionComponent={Grow}
                     transitionDuration={reduceMotion ? 0 : { enter: 290, exit: 160 }}

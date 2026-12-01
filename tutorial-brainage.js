@@ -1,9 +1,9 @@
 webpackJsonp([1,5],{
 
-/***/ 57:
-99,
+/***/ 45:
+85,
 
-/***/ 690:
+/***/ 445:
 /***/ (function(module, exports, __webpack_require__) {
 
 	'use strict';
@@ -13,19 +13,19 @@ webpackJsonp([1,5],{
 	});
 	exports.default = TutorialPage4;
 
-	__webpack_require__(57);
+	__webpack_require__(45);
 
 	var _react = __webpack_require__(2);
 
 	var _react2 = _interopRequireDefault(_react);
 
-	var _reactRouterDom = __webpack_require__(27);
+	var _reactRouterDom = __webpack_require__(23);
 
-	var _Header = __webpack_require__(25);
+	var _Header = __webpack_require__(16);
 
 	var _Header2 = _interopRequireDefault(_Header);
 
-	var _Tutorial_4_html = __webpack_require__(694);
+	var _Tutorial_4_html = __webpack_require__(449);
 
 	var _Tutorial_4_html2 = _interopRequireDefault(_Tutorial_4_html);
 
@@ -101,7 +101,7 @@ webpackJsonp([1,5],{
 	            { className: 'tool-workspace' },
 	            _react2.default.createElement(
 	                'article',
-	                { className: 'tool-panel tool-document tool-reveal' },
+	                { className: 'tool-panel tool-document' },
 	                _react2.default.createElement(
 	                    'h1',
 	                    { className: 'tool-heading' },
@@ -116,7 +116,7 @@ webpackJsonp([1,5],{
 
 /***/ }),
 
-/***/ 694:
+/***/ 449:
 /***/ (function(module, exports, __webpack_require__) {
 
 	'use strict';
@@ -125,52 +125,28 @@ webpackJsonp([1,5],{
 	    value: true
 	});
 
-	var _classCallCheck2 = __webpack_require__(15);
-
-	var _classCallCheck3 = _interopRequireDefault(_classCallCheck2);
-
-	var _possibleConstructorReturn2 = __webpack_require__(18);
-
-	var _possibleConstructorReturn3 = _interopRequireDefault(_possibleConstructorReturn2);
-
-	var _inherits2 = __webpack_require__(17);
-
-	var _inherits3 = _interopRequireDefault(_inherits2);
-
 	var _react = __webpack_require__(2);
 
 	var _react2 = _interopRequireDefault(_react);
 
 	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
-	var __html = __webpack_require__(698);
+	var __html = __webpack_require__(453);
 	var template = { __html: __html };
 
-	var Tutorial_4_html = function (_Component) {
-	    (0, _inherits3.default)(Tutorial_4_html, _Component);
-
-	    function Tutorial_4_html() {
-	        (0, _classCallCheck3.default)(this, Tutorial_4_html);
-	        return (0, _possibleConstructorReturn3.default)(this, _Component.apply(this, arguments));
-	    }
-
-	    Tutorial_4_html.prototype.render = function render() {
-	        return _react2.default.createElement(
-	            'div',
-	            { className: 'screen-share' },
-	            _react2.default.createElement('span', { dangerouslySetInnerHTML: template })
-	        );
-	    };
-
-	    return Tutorial_4_html;
-	}(_react.Component);
-
-	exports.default = Tutorial_4_html;
+	function Tutorial4Html() {
+	    return _react2.default.createElement(
+	        'div',
+	        { className: 'screen-share' },
+	        _react2.default.createElement('span', { dangerouslySetInnerHTML: template })
+	    );
+	}
+	exports.default = Tutorial4Html;
 	module.exports = exports['default'];
 
 /***/ }),
 
-/***/ 698:
+/***/ 453:
 /***/ (function(module, exports) {
 
 	"use strict";/*

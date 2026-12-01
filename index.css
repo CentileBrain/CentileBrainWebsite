@@ -6820,6 +6820,12 @@ samp {
     color: var(--tool-ink);
 }
 
+.site-contact-form .MuiCheckbox-root.Mui-focusVisible {
+    outline: 2px solid var(--tool-focus);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
 .site-contact-form .MuiButton-containedPrimary {
     background: -webkit-linear-gradient(305deg, var(--tool-blue), var(--tool-navy));
     background: linear-gradient(145deg, var(--tool-blue), var(--tool-navy));
@@ -6863,6 +6869,20 @@ samp {
     .site-contact-image {
         -o-object-position: center;
            object-position: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-contact-privacy .MuiDialog-paper {
+        width: calc(100% - 32px);
+        max-height: calc(100% - 32px);
+        margin: 16px;
+    }
+
+    .site-contact-privacy .MuiDialogActions-root > button {
+        padding-right: 20px;
+        padding-left: 20px;
+        white-space: nowrap;
     }
 }
 nav {
@@ -26287,11 +26307,9 @@ nav .animation {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .site-route .tool-page.site-tutorial-page .site-tutorial-navigation,
     .site-tutorial-document.site-enter {
-        -webkit-animation-duration: 260ms;
-                animation-duration: 260ms;
-    }
-    .site-tutorial-document > .tool-heading {
+        /* Keep the navigation and long code document stationary between topics. */
         -webkit-animation: none;
                 animation: none;
     }

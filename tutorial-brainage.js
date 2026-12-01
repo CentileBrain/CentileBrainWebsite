@@ -1,9 +1,9 @@
 webpackJsonp([1,5],{
 
-/***/ 45:
-85,
+/***/ 46:
+88,
 
-/***/ 445:
+/***/ 451:
 /***/ (function(module, exports, __webpack_require__) {
 
 	'use strict';
@@ -13,21 +13,23 @@ webpackJsonp([1,5],{
 	});
 	exports.default = TutorialPage4;
 
-	__webpack_require__(45);
+	__webpack_require__(46);
 
 	var _react = __webpack_require__(2);
 
 	var _react2 = _interopRequireDefault(_react);
 
-	var _reactRouterDom = __webpack_require__(23);
-
-	var _Header = __webpack_require__(16);
+	var _Header = __webpack_require__(17);
 
 	var _Header2 = _interopRequireDefault(_Header);
 
-	var _Tutorial_4_html = __webpack_require__(449);
+	var _Tutorial_4_html = __webpack_require__(455);
 
 	var _Tutorial_4_html2 = _interopRequireDefault(_Tutorial_4_html);
+
+	var _TutorialNavigation = __webpack_require__(68);
+
+	var _TutorialNavigation2 = _interopRequireDefault(_TutorialNavigation);
 
 	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -36,49 +38,7 @@ webpackJsonp([1,5],{
 	        'div',
 	        { className: 'tool-page site-tutorial-page' },
 	        _react2.default.createElement(_Header2.default, null),
-	        _react2.default.createElement(
-	            'nav',
-	            {
-	                className: 'tutorialNav tool-navigation site-tutorial-navigation',
-	                'aria-label': 'Tutorial topics'
-	            },
-	            _react2.default.createElement(
-	                _reactRouterDom.NavLink,
-	                { exact: true, to: '/tutorial', className: 'tutorial1' },
-	                _react2.default.createElement(
-	                    'span',
-	                    null,
-	                    'Subcortical Volume'
-	                )
-	            ),
-	            _react2.default.createElement(
-	                _reactRouterDom.NavLink,
-	                { exact: true, to: '/tutorial2', className: 'tutorial2' },
-	                _react2.default.createElement(
-	                    'span',
-	                    null,
-	                    'Cortical Thickness'
-	                )
-	            ),
-	            _react2.default.createElement(
-	                _reactRouterDom.NavLink,
-	                { exact: true, to: '/tutorial3', className: 'tutorial3' },
-	                _react2.default.createElement(
-	                    'span',
-	                    null,
-	                    'Surface area'
-	                )
-	            ),
-	            _react2.default.createElement(
-	                _reactRouterDom.NavLink,
-	                { exact: true, to: '/tutorial4', className: 'tutorial4' },
-	                _react2.default.createElement(
-	                    'span',
-	                    null,
-	                    'brainAGE'
-	                )
-	            )
-	        ),
+	        _react2.default.createElement(_TutorialNavigation2.default, null),
 	        _react2.default.createElement(
 	            'main',
 	            { className: 'tool-workspace' },
@@ -99,7 +59,7 @@ webpackJsonp([1,5],{
 
 /***/ }),
 
-/***/ 449:
+/***/ 455:
 /***/ (function(module, exports, __webpack_require__) {
 
 	'use strict';
@@ -114,7 +74,7 @@ webpackJsonp([1,5],{
 
 	function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
-	var __html = __webpack_require__(453);
+	var __html = __webpack_require__(459);
 	var template = { __html: __html };
 
 	function Tutorial4Html() {
@@ -129,7 +89,7 @@ webpackJsonp([1,5],{
 
 /***/ }),
 
-/***/ 453:
+/***/ 459:
 /***/ (function(module, exports) {
 
 	"use strict";/*

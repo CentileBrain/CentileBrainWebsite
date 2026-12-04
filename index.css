@@ -25232,17 +25232,12 @@ nav .animation {
 }
 
 @-webkit-keyframes motion-settle {
-    0% {
+    from {
         opacity: 0.68;
         -webkit-transform: translateY(8px);
                 transform: translateY(8px);
     }
-    72% {
-        opacity: 1;
-        -webkit-transform: translateY(-1px);
-                transform: translateY(-1px);
-    }
-    100% {
+    to {
         opacity: 1;
         -webkit-transform: none;
                 transform: none;
@@ -25250,20 +25245,33 @@ nav .animation {
 }
 
 @keyframes motion-settle {
-    0% {
+    from {
         opacity: 0.68;
         -webkit-transform: translateY(8px);
                 transform: translateY(8px);
     }
-    72% {
-        opacity: 1;
-        -webkit-transform: translateY(-1px);
-                transform: translateY(-1px);
-    }
-    100% {
+    to {
         opacity: 1;
         -webkit-transform: none;
                 transform: none;
+    }
+}
+
+@-webkit-keyframes page-crossfade {
+    from {
+        opacity: 0.72;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes page-crossfade {
+    from {
+        opacity: 0.72;
+    }
+    to {
+        opacity: 1;
     }
 }
 
@@ -25608,6 +25616,11 @@ nav .animation {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .site-route[data-page-arrival='page'] {
+        -webkit-animation: page-crossfade 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+                animation: page-crossfade 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
     .site-route[data-page-arrival='forward'] {
         --page-arrival-x: 5px;
         --page-arrival-y: 0px;
@@ -26135,6 +26148,8 @@ nav .animation {
 }
 
 .tool-page .site-tutorial-navigation {
+    position: relative;
+    isolation: isolate;
     display: -ms-grid;
     display: grid;
     -ms-grid-columns: (minmax(0, 1fr))[4];
@@ -26150,6 +26165,58 @@ nav .animation {
     background: -webkit-linear-gradient(top, #e6eef7, #eef4f9);
     background: linear-gradient(180deg, #e6eef7, #eef4f9);
     box-shadow: 0 1px 2px #0c294508, inset 0 1px 0 #ffffffa8;
+}
+
+.tool-page .site-tutorial-navigation::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--tutorial-indicator-width, 0px);
+    height: var(--tutorial-indicator-height, 0px);
+    border: 1px solid #c3d7e8;
+    border-radius: 11px;
+    background: -webkit-linear-gradient(left, #4179ad, #6d9fc3) center bottom 6px / 22px 2px
+            no-repeat,
+        -webkit-linear-gradient(295deg, #fff 28%, #f2f8ff);
+    background: linear-gradient(90deg, #4179ad, #6d9fc3) center bottom 6px / 22px 2px
+            no-repeat,
+        linear-gradient(155deg, #fff 28%, #f2f8ff);
+    box-shadow: 0 2px 4px #0c294510, 0 7px 13px -8px #0c294559;
+    opacity: 0;
+    -webkit-transform: translate(
+        var(--tutorial-indicator-x, 0px),
+        var(--tutorial-indicator-y, 0px)
+    );
+        -ms-transform: translate(
+        var(--tutorial-indicator-x, 0px),
+        var(--tutorial-indicator-y, 0px)
+    );
+            transform: translate(
+        var(--tutorial-indicator-x, 0px),
+        var(--tutorial-indicator-y, 0px)
+    );
+    pointer-events: none;
+    content: '';
+}
+
+.tool-page .site-tutorial-navigation[data-indicator-ready]::before {
+    opacity: 1;
+    -webkit-transition: width var(--site-selection-motion), height var(--site-selection-motion),
+        -webkit-transform var(--site-selection-motion);
+    transition: width var(--site-selection-motion), height var(--site-selection-motion),
+        -webkit-transform var(--site-selection-motion);
+    transition: transform var(--site-selection-motion),
+        width var(--site-selection-motion), height var(--site-selection-motion);
+    transition: transform var(--site-selection-motion),
+        width var(--site-selection-motion), height var(--site-selection-motion),
+        -webkit-transform var(--site-selection-motion);
+}
+
+.tool-page.site-tutorial-page
+    .site-tutorial-navigation[data-indicator-ready]
+    > a[aria-current='page']::before {
+    opacity: 0;
 }
 
 .tool-page .site-tutorial-navigation > a {
@@ -26196,6 +26263,11 @@ nav .animation {
 
 .tool-page .site-tutorial-navigation > a[aria-current='page'] {
     color: var(--tool-navy);
+}
+
+/* The embedded Bootstrap export outlines pointer focus as well as keyboard focus. */
+.tool-page .site-tutorial-navigation > a:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .tool-page.site-tutorial-page
@@ -26307,12 +26379,24 @@ nav .animation {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .site-route .tool-page.site-tutorial-page .site-tutorial-navigation,
-    .site-tutorial-document.site-enter {
-        /* Keep the navigation and long code document stationary between topics. */
+    .site-route .tool-page.site-tutorial-page .site-tutorial-navigation.site-enter {
+        -webkit-animation: motion-settle 300ms var(--motion-ease) backwards;
+                animation: motion-settle 300ms var(--motion-ease) backwards;
+        -webkit-animation-delay: var(--motion-stagger);
+                animation-delay: var(--motion-stagger);
+    }
+
+    .site-tutorial-document,
+    .site-tutorial-document > .tool-heading {
         -webkit-animation: none;
                 animation: none;
     }
+
+    .site-tutorial-document .screen-share {
+        -webkit-animation: calculator-reveal 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
+                animation: calculator-reveal 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
     .site-tutorial-page .site-tutorial-navigation > a > span {
         -webkit-animation: none;
                 animation: none;

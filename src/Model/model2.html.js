@@ -160,9 +160,9 @@ pre code {
 
 
 
-<p>The CentileBrain Models were developed using brain morphometric data from multiple cohorts shown in the <a href="https://centilebrain.org/#/explore">Data Vault</a>. <a href="https://github.com/CentileBrain/centilebrain/tree/main/models"><strong>These models</strong></a> provide parameters for generating normative deviation measures for subcortical volumes, cortical thickness, and cortical surface area, separately for males and females, from any dataset.</p>
-<p>Researchers wishing to use this framework to generate their own normative models should follow the instructions provided in the <a href="https://centilebrain.org/#/tutorial">Tutorial</a>.</p>
-<p>Researchers wishing to apply the CentileModel parameters we provide to generate normative deviation measures for their own datasets should go to <a href="https://centilebrain.org/#/model">Generate Normative Deviation Values for Your Data</a>.</p>
+<p>The CentileBrain Models were developed using brain morphometric data from multiple cohorts shown in the <a href="#/explore">Data Vault</a>. <a href="https://github.com/CentileBrain/centilebrain/tree/main/models"><strong>These models</strong></a> provide parameters for generating normative deviation measures for subcortical volumes, cortical thickness, and cortical surface area, separately for males and females, from any dataset.</p>
+<p>Researchers wishing to use this framework to generate their own normative models should follow the instructions provided in the <a href="#/tutorial">Tutorial</a>.</p>
+<p>Researchers wishing to apply the CentileModel parameters we provide to generate normative deviation measures for their own datasets should go to <a href="#/model">Generate Normative Deviation Values for Your Data</a>.</p>
 <p style='color:#800000'><strong>Below we provide a demonstration of the CentileBrain Models by applying the model parameters to a simulated multisite dataset of subcortical volumes from females.</strong></p>
 <div id="environment-setup" class="section level3">
 <h3>1. Environment Setup</h3>

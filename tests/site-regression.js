@@ -81,6 +81,7 @@ function selectedFrame() {
 
 function navigationScrollChecks() {
     const ScrollToTop = require('../src/ScrollToTop.jsx').default;
+    const settlePageScroll = require('../src/ScrollToTop.jsx').settlePageScroll;
     const originalScroll = browser.scrollTo;
     const originalRequest = browser.requestAnimationFrame;
     const originalCancel = browser.cancelAnimationFrame;
@@ -107,21 +108,55 @@ function navigationScrollChecks() {
         }
         assert.equal(frames.size, 0);
     }
+    function restorePage() {
+        const event = new browser.Event('pageshow');
+        Object.defineProperty(event, 'persisted', { value: true });
+        act(() => { browser.dispatchEvent(event); });
+    }
     try {
+        dom.documentElement.scrollTop = 900;
+        dom.documentElement.scrollLeft = 40;
+        dom.body.scrollTop = 650;
+        dom.body.scrollLeft = 30;
         mount(Harness, '/');
         assert.equal(browser.history.scrollRestoration, 'manual');
         assert.equal(calls.length, 1);
+        for (const scroller of [dom.documentElement, dom.body]) {
+            assert.equal(scroller.scrollTop, 0, 'Document scroll offset survived the viewport reset');
+            assert.equal(scroller.scrollLeft, 0, 'Horizontal document scroll survived the reset');
+        }
         finishFrame();
+        assert.equal(calls.length, 1, 'Settled frames redundantly reset the viewport');
+        const guardedCalls = calls.length;
+        act(() => { browser.dispatchEvent(new browser.Event('hashchange')); });
+        act(() => settlePageScroll());
+        assert.equal(calls.length, guardedCalls, 'Hash/readiness events restarted settled navigation');
+        assert.equal(frames.size, 0, 'HashRouter notification scheduled duplicate frame work');
+        dom.documentElement.scrollTop = 850;
+        dom.body.scrollTop = 700;
+        act(() => { browser.dispatchEvent(new browser.Event('scroll')); });
+        assert.equal(dom.documentElement.scrollTop, 0, 'Late native restoration survived after both animation frames');
+        assert.equal(dom.body.scrollTop, 0, 'Late body restoration survived after both animation frames');
+        act(() => { dom.dispatchEvent(new browser.Event('wheel')); });
+        dom.documentElement.scrollTop = 450;
+        act(() => { browser.dispatchEvent(new browser.Event('scroll')); });
+        assert.equal(dom.documentElement.scrollTop, 450, 'Navigation guard fought intentional user scrolling');
+        act(() => settlePageScroll());
+        assert.equal(dom.documentElement.scrollTop, 450, 'Late tutorial download interrupted intentional scrolling');
         const routes = ['/explore', '/model', '/tutorial', '/brainAge_global', '/brainAge_network',
             '/eHarmonize', '/faq', '/team', '/publications', '/model2', '/brainAge_developmental', '/contact'];
         for (const destination of routes) {
             act(() => navigation.push('/'));
             finishFrame();
             const before = calls.length;
+            dom.documentElement.scrollTop = 1400;
+            dom.body.scrollTop = 900;
             act(() => navigation.push(destination));
             assert.equal(calls.length, before + 1, destination + ': no immediate reset');
             finishFrame();
-            assert.equal(calls.length, before + 3, destination + ': no post-layout reset');
+            assert.equal(dom.documentElement.scrollTop, 0, destination + ': root scroll was retained');
+            assert.equal(dom.body.scrollTop, 0, destination + ': body scroll was retained');
+            assert.equal(calls.length, before + 1, destination + ': repeated resets during entrance');
         }
         act(() => navigation.push('/tutorial?view=code'));
         act(() => navigation.push('/tutorial?view=links'));
@@ -139,10 +174,27 @@ function navigationScrollChecks() {
         })); });
         try {
             const before = calls.length;
+            browser.history.replaceState(null, '', '/#/');
+            const routerClick = event => {
+                event.preventDefault();
+                browser.history.replaceState(null, '', '/#/tutorial');
+            };
+            link.addEventListener('click', routerClick);
+            click();
+            link.removeEventListener('click', routerClick);
+            assert.equal(calls.length, before, 'Router URL update was mistaken for a repeated-link click');
+            dom.documentElement.scrollTop = 500;
             click();
             assert.equal(calls.length, before + 1, 'Same-destination HashRouter links did not reset scroll');
             finishFrame();
-            assert.equal(calls.length, before + 3);
+            assert.equal(calls.length, before + 1);
+            act(() => { browser.dispatchEvent(new browser.Event('pageshow')); });
+            assert.equal(calls.length, before + 1, 'Initial page load interrupted manual scrolling');
+            dom.body.scrollTop = 700;
+            restorePage();
+            assert.equal(dom.body.scrollTop, 0, 'Browser page restoration retained its scroll');
+            finishFrame();
+            assert.equal(calls.length, before + 2);
             for (const options of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true },
                 { altKey: true }, { button: 1 }, { button: 2 }]) {
                 click(options);
@@ -162,15 +214,21 @@ function navigationScrollChecks() {
             click();
             assert.equal(frames.size, 0);
             act(() => { browser.dispatchEvent(new browser.Event('hashchange')); });
-            assert.equal(frames.size, 1, 'Native hash navigation did not schedule a reset');
+            assert.equal(frames.size, 0, 'Native hash event duplicated the active navigation');
+            act(() => { dom.dispatchEvent(new browser.Event('wheel')); });
+            dom.body.scrollTop = 450;
+            act(() => { browser.dispatchEvent(new browser.Event('hashchange')); });
+            assert.equal(dom.body.scrollTop, 0, 'Unguarded native hash navigation retained its offset');
             finishFrame();
         } finally {
             link.parentNode.removeChild(link);
         }
-        assert(calls.every(options => options.top === 0 && options.left === 0 && options.behavior === 'instant'));
+        assert(calls.every(options => options.top === 0 && options.left === 0 && options.behavior === 'auto'));
         act(() => navigation.push('/'));
         act(() => ReactDOM.unmountComponentAtNode(root));
         assert.equal(frames.size, 0, 'Unmount retained a scroll reset');
+        restorePage();
+        assert.equal(frames.size, 0, 'Unmount retained a page-restoration listener');
         assert.equal(browser.history.scrollRestoration, 'auto');
     } finally {
         browser.scrollTo = originalScroll;
@@ -552,6 +610,84 @@ function sectionNavigationChecks() {
     }
 
     console.log('PASS 100 section selections, persistent navigation, focus and current link');
+}
+
+function tutorialNavigationChecks() {
+    const TutorialLayout = require('../src/Tutorial/TutorialLayout.jsx').default;
+    const ReferencePage = require('../src/ReferencePage.jsx').default;
+    const paths = ['/tutorial', '/tutorial2', '/tutorial3', '/tutorial4'];
+    const originalObserver = browser.ResizeObserver;
+    const originalAdd = browser.addEventListener;
+    const originalRemove = browser.removeEventListener;
+    const observers = [];
+    browser.ResizeObserver = class {
+        constructor(callback) { this.callback = callback; observers.push(this); }
+        observe(target) { this.target = target; }
+        disconnect() { this.disconnected = true; }
+    };
+    function Topics() {
+        const { pathname } = useLocation();
+        return React.createElement(TutorialLayout, null,
+            React.createElement('main', { key: pathname }, pathname));
+    }
+    try {
+        mount(Topics, paths[0]);
+        const nav = root.querySelector('nav');
+        const links = [...nav.querySelectorAll('a')];
+        let previousDocument = root.querySelector('main');
+        for (let round = 0; round < 20; round++) {
+            for (const index of [1, 3, 2, 0]) {
+                act(() => {
+                    links[index].focus();
+                    Simulate.click(links[index], { button: 0 });
+                });
+                assert.equal(root.querySelector('nav'), nav);
+                assert.deepEqual([...nav.querySelectorAll('a')], links);
+                assert.deepEqual([...nav.querySelectorAll('[aria-current="page"]')], [links[index]]);
+                assert.equal(dom.activeElement, links[index]);
+                assert.equal(root.querySelector('main').textContent, paths[index]);
+                assert.notEqual(root.querySelector('main'), previousDocument);
+                previousDocument = root.querySelector('main');
+                observers[0].callback();
+            }
+        }
+        assert.equal(observers.length, 1, 'Topic changes recreated the resize observer');
+        assert.equal(observers[0].target, nav);
+        act(() => ReactDOM.unmountComponentAtNode(root));
+        assert.equal(observers[0].disconnected, true);
+
+        const pending = () => new Promise(() => {});
+        function LoadingTopic() {
+            return React.createElement(TutorialLayout, null,
+                React.createElement(ReferencePage, { page: pending, embedded: true }));
+        }
+        mount(LoadingTopic, paths[0]);
+        assert.equal(root.querySelectorAll('nav').length, 1, 'Loading duplicated tutorial navigation');
+        assert.equal(root.querySelectorAll('.site-tutorial-page').length, 1);
+        assert.equal(root.querySelectorAll('main').length, 1);
+        act(() => ReactDOM.unmountComponentAtNode(root));
+        assert.equal(observers[1].disconnected, true);
+        browser.ResizeObserver = undefined;
+        const resizeListeners = new Set();
+        browser.addEventListener = function (name, callback, options) {
+            if (name === 'resize') resizeListeners.add(callback);
+            return originalAdd.call(this, name, callback, options);
+        };
+        browser.removeEventListener = function (name, callback, options) {
+            if (name === 'resize') resizeListeners.delete(callback);
+            return originalRemove.call(this, name, callback, options);
+        };
+        mount(Topics, paths[0]);
+        assert.equal(resizeListeners.size, 1, 'Missing resize fallback');
+        act(() => [...resizeListeners][0]());
+        act(() => ReactDOM.unmountComponentAtNode(root));
+        assert.equal(resizeListeners.size, 0, 'Resize fallback leaked after leaving tutorials');
+        console.log('PASS 80 tutorial selections, persistent controls and focus, resize fallback/cleanup and single loading navigation');
+    } finally {
+        browser.ResizeObserver = originalObserver;
+        browser.addEventListener = originalAdd;
+        browser.removeEventListener = originalRemove;
+    }
 }
 
 function pageArrivalChecks() {
@@ -1262,15 +1398,30 @@ function startupBufferChecks() {
 
 async function referencePageChecks() {
     let referenceLinks = 0;
+    let internalLinks = 0;
     for (const source of ['../src/Tutorial/tutorial1.html.js', '../src/Tutorial/tutorial2.html.js',
         '../src/Tutorial/tutorial3.html.js', '../src/Tutorial/tutorial4.html.js', '../src/Model/model2.html.js']) {
         const html = require(source);
         for (const match of html.matchAll(/<a\b[^>]*href="([^"]*)"/g)) {
             referenceLinks++;
             assert.match(match[1], /^(https?:\/\/|mailto:|#)/, source + ': invalid reference link ' + match[1]);
+            if (match[1].includes('#/')) {
+                internalLinks++;
+                for (const base of ['http://localhost:8000/', 'http://localhost:8123/nested/',
+                    'https://centilebrain.org/']) {
+                    const destination = new URL(match[1], base);
+                    assert.equal(destination.origin, new URL(base).origin,
+                        source + ': internal action leaves the current website');
+                    assert.equal(destination.pathname, new URL(base).pathname,
+                        source + ': internal action leaves the current hosting path');
+                    assert(['/explore', '/tutorial', '/model', '/brainAge_developmental']
+                        .includes(destination.hash.slice(1)), 'Unexpected reference destination');
+                }
+            }
         }
     }
     assert(referenceLinks > 50);
+    assert.equal(internalLinks, 7, 'A tutorial or model-guide action is missing');
     const { referencePage, default: ReferencePage } = require('../src/ReferencePage.jsx');
     const originalSet = browser.setTimeout;
     const originalClear = browser.clearTimeout;
@@ -2464,6 +2615,7 @@ async function run() {
         homepageArtworkSweepChecks();
         routeMotionChecks();
         sectionNavigationChecks();
+        tutorialNavigationChecks();
         pageArrivalChecks();
         faqChecks();
         publicationChecks();

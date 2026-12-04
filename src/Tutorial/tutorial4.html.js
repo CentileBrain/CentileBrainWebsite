@@ -153,7 +153,7 @@ pre code {
 <body>
 <div class="container-fluid main-container">
 <p>This tutorial enables researchers to use the brainAGE framework to generate their own predictive models using FreeSurfer-derived cortical thickness and surface area (Schaefer 400 parcellation scheme) for any dataset regardless of age.</p>
-<p>Researchers wishing to apply our pre-trained model for <a href="https://onlinelibrary.wiley.com/doi/10.1002/hbm.26010">developmental brainAGE estimates</a> (i.e., suitable for samples aged 5-22 years) in their own datasets should go to <a href="https://centilebrain.org/#/brainAGE">Generate Developmental brainAGE for Your Data</a>.</p>
+<p>Researchers wishing to apply our pre-trained model for <a href="https://onlinelibrary.wiley.com/doi/10.1002/hbm.26010">developmental brainAGE estimates</a> (i.e., suitable for samples aged 5-22 years) in their own datasets should go to <a href="#/brainAge_developmental">Generate Developmental brainAGE for Your Data</a>.</p>
 <div id="environment-setup" class="section level3">
 <h3>1. Environment Setup</h3>
 <p>The scripts provided run in the <a href="https://www.r-project.org/about.html">R environment</a>.</p>

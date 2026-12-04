@@ -1,8 +1,58 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
+function scrollRoots() {
+    return Array.from(
+        new Set([document.scrollingElement, document.documentElement, document.body])
+    ).filter(Boolean);
+}
+
+function suspendScrollEffects() {
+    const roots = scrollRoots();
+    const properties = ['scroll-behavior', 'scroll-snap-type', 'overflow-anchor'];
+    const previous = roots.map(root =>
+        properties.map(name => [
+            name,
+            root.style.getPropertyValue(name),
+            root.style.getPropertyPriority(name),
+        ])
+    );
+
+    for (const root of roots) {
+        root.style.setProperty('scroll-behavior', 'auto', 'important');
+        root.style.setProperty('scroll-snap-type', 'none', 'important');
+        root.style.setProperty('overflow-anchor', 'none', 'important');
+    }
+    return () => {
+        roots.forEach((root, index) => {
+            for (const [name, value, priority] of previous[index]) {
+                if (value) root.style.setProperty(name, value, priority);
+                else root.style.removeProperty(name);
+            }
+        });
+    };
+}
+
+function scrollPositionToTop() {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    for (const root of scrollRoots()) {
+        if (root.scrollTop) root.scrollTop = 0;
+        if (root.scrollLeft) root.scrollLeft = 0;
+    }
+}
+
 export function resetPageScroll() {
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    const restore = suspendScrollEffects();
+    try {
+        scrollPositionToTop();
+    } finally {
+        restore();
+    }
+}
+
+export function settlePageScroll() {
+    // Late document readiness belongs to the current navigation, not a new reset.
+    window.dispatchEvent(new window.Event('site:page-ready'));
 }
 
 export default function ScrollToTop() {
@@ -18,13 +68,54 @@ export default function ScrollToTop() {
 
     useLayoutEffect(() => {
         let frame;
-        const reset = () => {
+        let deadline;
+        let restoreEffects;
+        let guarding = false;
+        const inputs = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+        const release = () => {
+            guarding = false;
+            window.clearTimeout(deadline);
             window.cancelAnimationFrame(frame);
-            resetPageScroll();
+            window.removeEventListener('scroll', keepAtTop, true);
+            for (const type of inputs)
+                document.removeEventListener(type, release, true);
+            if (restoreEffects) restoreEffects();
+            restoreEffects = undefined;
+        };
+        const keepAtTop = () => {
+            if (
+                guarding &&
+                (window.scrollY ||
+                    window.scrollX ||
+                    document.documentElement.scrollTop ||
+                    document.documentElement.scrollLeft ||
+                    document.body.scrollTop ||
+                    document.body.scrollLeft)
+            )
+                scrollPositionToTop();
+        };
+        const reset = () => {
+            release();
+            // Keep snap/anchoring disabled through the navigation, rather than
+            // restoring them between frames and letting the browser scroll again.
+            restoreEffects = suspendScrollEffects();
+            guarding = true;
+            window.addEventListener('scroll', keepAtTop, true);
+            for (const type of inputs)
+                document.addEventListener(type, release, {
+                    capture: true,
+                    passive: true,
+                });
+            // Catch late native restoration/layout shifts without trapping user scrolling.
+            deadline = window.setTimeout(release, 1000);
+            scrollPositionToTop();
             // Native hash navigation and homepage snap layout finish after React commits.
             frame = window.requestAnimationFrame(() => {
-                resetPageScroll();
-                frame = window.requestAnimationFrame(resetPageScroll);
+                keepAtTop();
+                frame = window.requestAnimationFrame(() => {
+                    frame = undefined;
+                    keepAtTop();
+                });
             });
         };
         const sameDestination = event => {
@@ -50,13 +141,26 @@ export default function ScrollToTop() {
             )
                 reset();
         };
+        const restore = event => {
+            if (event.persisted) reset();
+        };
+        const nativeNavigation = () => {
+            // HashRouter already armed the guard for this same navigation.
+            if (guarding) keepAtTop();
+            else reset();
+        };
         reset();
-        document.addEventListener('click', sameDestination);
-        window.addEventListener('hashchange', reset);
+        // Compare before Link/HashRouter changes the URL during bubbling.
+        document.addEventListener('click', sameDestination, true);
+        window.addEventListener('hashchange', nativeNavigation);
+        window.addEventListener('site:page-ready', keepAtTop);
+        window.addEventListener('pageshow', restore);
         return () => {
-            window.cancelAnimationFrame(frame);
-            document.removeEventListener('click', sameDestination);
-            window.removeEventListener('hashchange', reset);
+            release();
+            document.removeEventListener('click', sameDestination, true);
+            window.removeEventListener('hashchange', nativeNavigation);
+            window.removeEventListener('site:page-ready', keepAtTop);
+            window.removeEventListener('pageshow', restore);
         };
     }, [location]);
     return null;

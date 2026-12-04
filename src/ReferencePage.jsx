@@ -75,34 +75,38 @@ export function referencePage(chunk, load) {
     };
 }
 
-function ReferenceFallback({ failed, retry }) {
+function ReferenceFallback({ failed, retry, embedded }) {
     const slow = useSlowLoad(!failed);
     const tutorial = /^\/tutorial(?:[234])?(?:\/|$)/i.test(useLocation().pathname);
+    const content = (
+        <main className="tool-workspace">
+            <div className="tool-panel site-reference-loading">
+                <LoadingBuffer
+                    message={
+                        failed
+                            ? 'Unable to open this page.'
+                            : slow
+                            ? 'This page is taking longer than usual.'
+                            : 'Opening page…'
+                    }
+                    pending={!failed && !slow}
+                    skeleton
+                >
+                    {failed && (
+                        <button type="button" onClick={retry}>
+                            Retry
+                        </button>
+                    )}
+                </LoadingBuffer>
+            </div>
+        </main>
+    );
+    if (embedded) return content;
     return (
         <div className={tutorial ? 'tool-page site-tutorial-page' : 'tool-page'}>
             <Header />
             {tutorial && <TutorialNavigation />}
-            <main className="tool-workspace">
-                <div className="tool-panel site-reference-loading">
-                    <LoadingBuffer
-                        message={
-                            failed
-                                ? 'Unable to open this page.'
-                                : slow
-                                ? 'This page is taking longer than usual.'
-                                : 'Opening page…'
-                        }
-                        pending={!failed && !slow}
-                        skeleton
-                    >
-                        {failed && (
-                            <button type="button" onClick={retry}>
-                                Retry
-                            </button>
-                        )}
-                    </LoadingBuffer>
-                </div>
-            </main>
+            {content}
         </div>
     );
 }
@@ -119,14 +123,18 @@ class ReferenceBoundary extends React.Component {
 
     render() {
         return this.state.failed ? (
-            <ReferenceFallback failed retry={this.props.retry} />
+            <ReferenceFallback
+                failed
+                retry={this.props.retry}
+                embedded={this.props.embedded}
+            />
         ) : (
             this.props.children
         );
     }
 }
 
-export default function ReferencePage({ page }) {
+export default function ReferencePage({ page, embedded }) {
     const [attempt, setAttempt] = useState(() => ({
         Page: pageTypes.get(page) || createPageType(page),
         id: 0,
@@ -135,8 +143,8 @@ export default function ReferencePage({ page }) {
         setAttempt(current => ({ Page: createPageType(page), id: current.id + 1 }));
     const Page = attempt.Page;
     return (
-        <ReferenceBoundary key={attempt.id} retry={retry}>
-            <React.Suspense fallback={<ReferenceFallback />}>
+        <ReferenceBoundary key={attempt.id} retry={retry} embedded={embedded}>
+            <React.Suspense fallback={<ReferenceFallback embedded={embedded} />}>
                 <Page />
             </React.Suspense>
         </ReferenceBoundary>

@@ -161,7 +161,7 @@ pre code {
 
 
 <p>This tutorial enables researchers to use the CentileBrain framework to generate their own normative models using FreeSurfer-derived subcortical volumes.</p>
-<p>Researchers wishing to apply the CentileModel parameters we provide to generate normative deviation measures for their own datasets should go to <a href="https://centilebrain.org/#/model">Generate Normative Deviation Values for Your Data</a>.</p>
+<p>Researchers wishing to apply the CentileModel parameters we provide to generate normative deviation measures for their own datasets should go to <a href="#/model">Generate Normative Deviation Values for Your Data</a>.</p>
 <div id="environment-setup" class="section level3">
 <h3>1. Environment Setup</h3>
 <p>The scripts provided run in the <a href="https://www.r-project.org/about.html">R environment</a>.</p>

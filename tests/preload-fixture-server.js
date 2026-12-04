@@ -7,6 +7,7 @@ const port = Number(process.env.PRELOAD_FIXTURE_PORT || 8123);
 const mode = process.env.PRELOAD_FIXTURE_MODE || 'healthy';
 const base = 'http://localhost:' + port;
 const dist = path.resolve(__dirname, '../dist');
+const mainBundle = process.env.PRELOAD_FIXTURE_BUNDLE || path.join(dist, 'index.js');
 const app = express();
 const origins = {
     'https://centilebrain-app.shinyapps.io': 'normative',
@@ -64,6 +65,54 @@ const selectionTiming = `<script>
     }, true);
 </script>`;
 
+// Reproduce browser restoration after the route's first two animation frames.
+const lateScrollRestoration = `<script>
+    let restoreTimer;
+    window.addEventListener('hashchange', function () {
+        clearTimeout(restoreTimer);
+        const root = document.getElementById('root');
+        root.dataset.lateScrollReady = 'false';
+        if (location.hash === '#/' || location.hash === '') return;
+        restoreTimer = setTimeout(function () {
+            window.scrollTo({ top: 780, left: 0, behavior: 'instant' });
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    root.dataset.lateScrollTop = String(window.scrollY);
+                    root.dataset.lateScrollReady = 'true';
+                });
+            });
+        }, 180);
+    });
+</script>`;
+
+const scrollStabilityAudit = `<script>
+    const scrollCalls = [];
+    const scrollToOriginal = window.scrollTo;
+    window.scrollTo = function (options) {
+        scrollCalls.push({ hash: location.hash, top: window.scrollY,
+            behavior: options && options.behavior, at: performance.now() });
+        document.getElementById('root').dataset.scrollCalls = JSON.stringify(scrollCalls);
+        return scrollToOriginal.apply(window, arguments);
+    };
+    let navigationEpoch = 0;
+    window.addEventListener('hashchange', function () {
+        const epoch = ++navigationEpoch;
+        const root = document.getElementById('root');
+        root.dataset.scrollSamplesReady = 'false';
+        const samples = [];
+        function sample() {
+            if (epoch !== navigationEpoch) return;
+            samples.push({ top: window.scrollY, at: performance.now() });
+            if (samples.length < 24) requestAnimationFrame(sample);
+            else {
+                root.dataset.scrollSamples = JSON.stringify(samples);
+                root.dataset.scrollSamplesReady = 'true';
+            }
+        }
+        requestAnimationFrame(sample);
+    });
+</script>`;
+
 function fixtureSource(source) {
     for (const [origin, family] of Object.entries(origins)) {
         source = source.split(origin).join(base + '/__preload-fixture/' + family);
@@ -75,11 +124,14 @@ function fixtureSource(source) {
 app.get(['/', '/index.html'], (req, res) => {
     let html = fixtureSource(fs.readFileSync(path.join(dist, 'index.html'), 'utf8'));
     if (mode === 'priority') html = html.replace('</body>', selectionTiming + '</body>');
+    if (mode === 'scroll-restore') html = html.replace('</body>', lateScrollRestoration + '</body>');
+    if (mode === 'scroll-restore' || mode === 'scroll-stability')
+        html = html.replace('</body>', scrollStabilityAudit + '</body>');
     res.type('html').set('Cache-Control', 'no-store').send(html.replace('<title>CentileBrain</title>', '<title>CentileBrain — PRELOAD TEST</title>'));
 });
 app.get('/index.js', (req, res) => {
     res.type('application/javascript').set('Cache-Control', 'no-store')
-        .send(fixtureSource(fs.readFileSync(path.join(dist, 'index.js'), 'utf8')));
+        .send(fixtureSource(fs.readFileSync(mainBundle, 'utf8')));
 });
 app.get('/__preload-fixture-report', (req, res) => res.json({ mode, initial, followups, outstanding, peak, assetFailures, assetRequests, contactRequests }));
 

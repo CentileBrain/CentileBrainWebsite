@@ -4,6 +4,8 @@
 }
 
 .tool-page .site-tutorial-navigation {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     box-sizing: border-box;
@@ -16,6 +18,40 @@
     border-radius: 16px;
     background: linear-gradient(180deg, #e6eef7, #eef4f9);
     box-shadow: 0 1px 2px #0c294508, inset 0 1px 0 #ffffffa8;
+}
+
+.tool-page .site-tutorial-navigation::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--tutorial-indicator-width, 0px);
+    height: var(--tutorial-indicator-height, 0px);
+    border: 1px solid #c3d7e8;
+    border-radius: 11px;
+    background: linear-gradient(90deg, #4179ad, #6d9fc3) center bottom 6px / 22px 2px
+            no-repeat,
+        linear-gradient(155deg, #fff 28%, #f2f8ff);
+    box-shadow: 0 2px 4px #0c294510, 0 7px 13px -8px #0c294559;
+    opacity: 0;
+    transform: translate(
+        var(--tutorial-indicator-x, 0px),
+        var(--tutorial-indicator-y, 0px)
+    );
+    pointer-events: none;
+    content: '';
+}
+
+.tool-page .site-tutorial-navigation[data-indicator-ready]::before {
+    opacity: 1;
+    transition: transform var(--site-selection-motion),
+        width var(--site-selection-motion), height var(--site-selection-motion);
+}
+
+.tool-page.site-tutorial-page
+    .site-tutorial-navigation[data-indicator-ready]
+    > a[aria-current='page']::before {
+    opacity: 0;
 }
 
 .tool-page .site-tutorial-navigation > a {
@@ -48,6 +84,11 @@
 
 .tool-page .site-tutorial-navigation > a[aria-current='page'] {
     color: var(--tool-navy);
+}
+
+/* The embedded Bootstrap export outlines pointer focus as well as keyboard focus. */
+.tool-page .site-tutorial-navigation > a:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .tool-page.site-tutorial-page
@@ -155,11 +196,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .site-route .tool-page.site-tutorial-page .site-tutorial-navigation,
-    .site-tutorial-document.site-enter {
-        /* Keep the navigation and long code document stationary between topics. */
+    .site-route .tool-page.site-tutorial-page .site-tutorial-navigation.site-enter {
+        animation: motion-settle 300ms var(--motion-ease) backwards;
+        animation-delay: var(--motion-stagger);
+    }
+
+    .site-tutorial-document,
+    .site-tutorial-document > .tool-heading {
         animation: none;
     }
+
+    .site-tutorial-document .screen-share {
+        animation: calculator-reveal 440ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+
     .site-tutorial-page .site-tutorial-navigation > a > span {
         animation: none;
     }
